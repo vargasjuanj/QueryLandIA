@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: querylandia-monolith
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+querylandia:
+  flyway:
+    enabled: ${QUERYLANDIA_FLYWAY_ENABLED:true}
+  postgres:
+    enabled: ${QUERYLANDIA_POSTGRES_ENABLED:true}
+    host: ${PG_HOST:localhost}
+    port: ${PG_PORT:5432}
+    database: ${PG_DB:querylandia}
+    owner-user: ${PG_OWNER_USER:querylandia_owner}
+    owner-password: ${PG_OWNER_PASSWORD:ql_owner_dev}
+    ro-user: ${PG_RO_USER:querylandia_ro}
+    ro-password: ${PG_RO_PASSWORD:ql_ro_dev}
+    sandbox-user: ${PG_SANDBOX_USER:querylandia_sandbox}
+    sandbox-password: ${PG_SANDBOX_PASSWORD:ql_sandbox_dev}
+  ai:
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      model: ${OLLAMA_MODEL:qwen2.5-coder:3b}
+      timeout-seconds: ${OLLAMA_TIMEOUT_SECONDS:90}
