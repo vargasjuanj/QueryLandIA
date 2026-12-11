@@ -4,6 +4,12 @@ Laboratorio visual para entender y optimizar consultas PostgreSQL. Analiza plane
 
 Consulta la [guía paso a paso de instalación, uso y despliegue](docs/GUIA_DEPLOY_Y_USO.md).
 
+## Recorridos visuales
+
+![Tutorial conectado: del plan lento al índice optimizado](docs/demos/querylandia-demo.gif)
+
+[Ver el recorrido enfocado en el árbol EXPLAIN y el B+Tree físico](docs/demos/querylandia-btree.gif) · [captura del plan optimizado](docs/screenshots/06-explain-tree-optimized.png)
+
 ![Asistente de tuning con Ollama](docs/screenshots/02-ia-coach-ollama-real.png)
 
 ## Dos modos principales
@@ -62,7 +68,7 @@ Cuando termine el workflow, la demo estará en `https://vargasjuanj.github.io/Qu
 
 ## Cloud-Sim opcional
 
-El perfil avanzado de Docker Compose permite explorar la arquitectura de microservicios con Nginx, un emulador de AWS y Jaeger. Consulta [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) para conocer los componentes y cómo ejecutarlos.
+El perfil avanzado de Docker Compose levanta el gateway Nginx, los servicios `query-analyzer` y `ai-coach`, PostgreSQL 17, AWS Emulator para telemetría SQS y Jaeger con el receptor OTLP habilitado. Es una simulación local, no un despliegue productivo. La [guía](docs/GUIA_DEPLOY_Y_USO.md#4-simulación-local-de-microservicios-opcional) incluye puertos, comprobaciones y límites conocidos; la [arquitectura](docs/ARCHITECTURE.md) detalla las capas.
 
 ## Verificación
 

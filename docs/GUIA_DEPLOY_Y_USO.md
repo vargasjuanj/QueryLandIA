@@ -92,13 +92,58 @@ Al hacer público el repositorio, todo el código y el historial de Git quedan v
 
 ## 4. Simulación local de microservicios (opcional)
 
-El perfil `cloud-sim` levanta los servicios de demostración, el gateway, el emulador de AWS y Jaeger mediante Docker Compose. Es una simulación local, no un despliegue productivo:
+El perfil `cloud-sim` levanta PostgreSQL 17, el gateway Nginx, los microservicios `query-analyzer` y `ai-coach`, AWS Emulator para eventos SQS y Jaeger. Es una simulación local, no un despliegue productivo.
 
 ```bash
 docker compose --profile cloud-sim up -d --build
+docker compose --profile cloud-sim ps
 ```
 
-Consulta [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) y el `docker-compose.yml` para los componentes y puertos. Para desplegar el backend en un servidor público se necesita infraestructura adicional; GitHub Pages no lo ejecuta.
+Todos los puertos publicados se limitan a `127.0.0.1`; los contenedores se comunican entre sí por la red privada de Compose.
+
+| Componente | Dirección local | Función |
+| --- | --- | --- |
+| API Gateway Nginx | `http://localhost:8080` | Entrada para `/api/v1/*` |
+| Query Analyzer | `http://localhost:8081` | Análisis SQL y conexión a PostgreSQL |
+| AI Coach | `http://localhost:8082` | Recomendaciones; requiere Ollama para generación |
+| PostgreSQL 17 | `localhost:5432` | Sandbox local de prácticas |
+| AWS Emulator | `https://localhost:9297` | API local de SQS; usa certificado de prueba |
+| Jaeger UI | `http://localhost:16686` | Interfaz de observabilidad |
+| Jaeger OTLP HTTP | `localhost:4318` | Receptor OTLP habilitado |
+
+Para usar la interfaz contra los microservicios, inicia el frontend con `npm start` en otra terminal; su proxy dirige `/api` al gateway `localhost:8080`. No levantes `monolith-local` al mismo tiempo: también utiliza el puerto `8080`.
+
+Comprueba que el gateway llega a PostgreSQL y que publica el catálogo:
+
+```bash
+curl -fsS http://localhost:8080/api/v1/health/deps
+curl -fsS http://localhost:8080/api/v1/challenges
+```
+
+`postgresAvailable: true` confirma la conexión. Si Ollama no está instalado o activo, `ollamaAvailable: false` es esperado: el análisis SQL sigue disponible y las recomendaciones generativas quedan en modo degradado. Para habilitar Ollama, instálalo en el host, inicia `ollama serve` y descarga el modelo configurado:
+
+```bash
+ollama pull qwen2.5-coder:3b
+```
+
+Después de ejecutar al menos un análisis, puedes comprobar la cola creada por la telemetría con el endpoint local del emulador:
+
+```bash
+curl -k -H 'Host: sqs.us-east-1.amazonaws.com' \
+  -H 'Content-Type: application/x-www-form-urlencoded' \
+  -d 'Action=ListQueues&Version=2012-11-05' \
+  https://127.0.0.1:9297/
+```
+
+`-k` solo corresponde a este emulador local con certificado de prueba; no lo uses para conexiones productivas. Jaeger y su receptor OTLP arrancan con Compose, pero los microservicios todavía no tienen configurado un exportador de trazas, por lo que la UI puede no mostrar servicios.
+
+Detén el perfil sin borrar los datos del sandbox:
+
+```bash
+docker compose --profile cloud-sim down
+```
+
+Consulta [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) para las capas y el `docker-compose.yml` para los valores configurables. Para desplegar el backend en un servidor público se necesita infraestructura adicional; GitHub Pages no lo ejecuta.
 
 ## Detener los servicios locales
 

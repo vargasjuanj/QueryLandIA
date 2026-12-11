@@ -33,7 +33,7 @@
 - **RNF-03 Performance:** `< 300 ms` p95 en `EXPLAIN` + B+Tree sobre 50k filas; UI Angular 21 **Zoneless + Signals** a 60 fps (`< 500 KB` gzipped sin Monaco ni D3 completo).
 - **RNF-04 Resiliencia IA:** timeout configurable en Ollama, validación de DDL contra catálogo real de `ql_sandbox` y fallback garantizado a reglas deterministas.
 - **RNF-05 Mantenibilidad:** Arquitectura Hexagonal + módulos Maven aislados verificada con **ArchUnit (`archunit-junit6`)**, Spotless y RFC 7807 `ProblemDetail`.
-- **RNF-06 Arranque y Demo $0:** `docker compose up` en local o **Cloudflare Pages + `PGlite` WASM** online sin cold starts ni factura AWS.
+- **RNF-06 Arranque y Demo estática:** Docker Compose para el entorno local o **GitHub Pages + `PGlite` WASM** para ejecutar la demo en el navegador sin un servidor de base de datos compartido.
 
 ---
 
