@@ -1,0 +1,29 @@
+@if (rows().length === 0) {
+  <app-empty-state [message]="emptyMessage()" />
+} @else {
+  <div class="grid-scroll">
+    <table class="data-grid mono">
+      <thead>
+        <tr>
+          @for (col of columns(); track col) {
+            <th>{{ col }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of visibleRows(); track $index) {
+          <tr>
+            @for (col of columns(); track col) {
+              <td>{{ formatCell(row[col]) }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (truncated()) {
+      <div class="trunc-note">
+        Mostrando primeras {{ visibleRows().length }} de {{ rows().length }} filas muestreadas (límite sandbox).
+      </div>
+    }
+  </div>
+}

@@ -1,0 +1,97 @@
+@if (store.db2GuideOpen()) {
+  <div class="modal-backdrop" (click)="store.toggleDb2Guide(false)">
+    <section
+      class="guide-card"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Guía de referencia EXPLAIN y IBM DB2"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="guide-head">
+        <div>
+          <h3>📖 Guía EXPLAIN: PostgreSQL ↔ IBM DB2 ↔ SQL Server</h3>
+          <p class="subtitle">
+            Todo lo que entrenás acá en PostgreSQL 17 aplica directo a DB2 (AS/400 y LUW) y SQL Server.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="close-btn"
+          (click)="store.toggleDb2Guide(false)"
+          aria-label="Cerrar guía"
+        >
+          ✕
+        </button>
+      </header>
+
+      <div class="tabs-bar">
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activeTab() === 'equivalences'"
+          (click)="activeTab.set('equivalences')"
+        >
+          Equivalencias EXPLAIN (PG / DB2 / SQL Server)
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activeTab() === 'rules'"
+          (click)="activeTab.set('rules')"
+        >
+          10 Patrones de Tuning & CBO -> Retos
+        </button>
+      </div>
+
+      <div class="guide-body">
+        <div class="cbo-callout">
+          <strong>Regla de oro del CBO:</strong> crear el índice ideal y actualizar estadísticas
+          (<code>ANALYZE</code> / <code>RUNSTATS</code>) <strong>no garantiza</strong> que el motor lo use.
+          El optimizador basado en costos siempre decide según selectividad (<code>pg_stats</code>),
+          correlación física (<code>CLUSTER</code> / <code>REORG</code>), visibilidad (<code>VACUUM</code>) y
+          costo estimado: ante baja selectividad, un <code>Seq Scan</code> o <code>Hash Join</code> puede ser
+          legítimamente más barato que un <code>Index Scan</code>.
+        </div>
+        @if (activeTab() === 'equivalences') {
+          <table class="eq-table">
+            <thead>
+              <tr>
+                <th>Concepto</th>
+                <th>PostgreSQL</th>
+                <th>IBM DB2 (i / LUW)</th>
+                <th>SQL Server</th>
+                <th>Criterio de Tuning</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of equivalences; track row.concept) {
+                <tr>
+                  <td><strong>{{ row.concept }}</strong></td>
+                  <td class="mono pg-col">{{ row.postgres }}</td>
+                  <td class="mono db2-col">{{ row.db2 }}</td>
+                  <td class="mono">{{ row.sqlServer }}</td>
+                  <td>{{ row.tuningNote }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <div class="rules-grid">
+            @for (r of indexingPatterns; track r.challengeId) {
+              <div class="rule-item">
+                <div class="rule-head">
+                  <span class="rule-tag mono">{{ r.rule }}</span>
+                  <button type="button" class="btn-jump" (click)="jumpToChallenge(r.challengeId)">
+                    Ir al Reto →
+                  </button>
+                </div>
+                <h4>{{ r.title }}</h4>
+                <p>{{ r.summary }}</p>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+}

@@ -1,0 +1,187 @@
+@if (store.aiDrawerOpen()) {
+  <aside class="coach-drawer" aria-label="Asistente de diagnóstico y tuning">
+    <div class="drawer-header">
+      <div class="title-wrap">
+        <span class="sparkle">{{ store.engineMode() === 'backend' ? '✨' : '🔍' }}</span>
+        <strong>{{ store.engineMode() === 'backend' ? 'QueryLand.IA Coach' : 'Diagnóstico del Plan' }}</strong>
+      </div>
+      <button type="button" class="close-btn" (click)="store.toggleAiDrawer(false)" aria-label="Cerrar panel">
+        ✕
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      @if (store.engineMode() === 'backend') {
+        <div class="section">
+          <div class="section-title">Asistente IA Local (Ollama · {{ store.health().ollamaModel }})</div>
+
+          <div class="starter-chips">
+            @for (q of starterQuestions; track q) {
+              <button
+                type="button"
+                class="chip-btn"
+                [disabled]="store.aiLoading() || !store.currentExplain()"
+                (click)="askQuick(q)"
+              >
+                {{ q }}
+              </button>
+            }
+          </div>
+
+          <div class="ask-row">
+            <input
+              type="text"
+              class="q-input"
+              placeholder="Hacé tu pregunta sobre esta consulta..."
+              [value]="question()"
+              (input)="onQuestionInput($event)"
+              (keydown.enter)="store.askAiCoach(question())"
+            />
+            <button
+              type="button"
+              class="btn btn-ai"
+              [disabled]="store.aiLoading() || !store.currentExplain()"
+              (click)="store.askAiCoach(question())"
+            >
+              {{ store.aiLoading() ? 'Analizando...' : 'Preguntar' }}
+            </button>
+          </div>
+
+          @if (store.aiLoading()) {
+            <div class="ai-loading-card" role="status" aria-live="polite">
+              <mat-progress-bar mode="indeterminate" />
+              <p class="ai-loading-title">
+                Consultando a Ollama Local ({{ store.health().ollamaModel }})…
+              </p>
+              <p class="ai-loading-sub">
+                En hardware local puede demorar ~15–35 s. Podés seguir leyendo el árbol o el diagnóstico de abajo.
+              </p>
+            </div>
+          }
+
+          @if (store.aiResponse(); as ai) {
+            <div class="ai-card">
+              <div class="ai-meta mono">
+                <app-status-badge
+                  [label]="ai.degradedMode ? 'Modo sin IA (' + ai.model + ')' : 'Ollama Local (' + ai.model + ')'"
+                  [tone]="ai.degradedMode ? 'warning' : 'success'"
+                />
+                @if (ai.citedRules.length > 0) {
+                  <span>Reglas: {{ ai.citedRules.join(', ') }}</span>
+                }
+              </div>
+
+              <h4>🔍 Qué está pasando</h4>
+              <p>{{ ai.diagnosis }}</p>
+
+              <h4>💡 Por qué pasó</h4>
+              <p>{{ ai.whyItHappened }}</p>
+
+              <h4>🛠️ Qué te conviene hacer</h4>
+              <p>{{ ai.recommendation }}</p>
+
+              @if (ai.suggestedIndex; as aiIdx) {
+                @if (store.isExternalDb()) {
+                  <pre class="sql-preview mono">{{ formatDdl(aiIdx) }}</pre>
+                  <button type="button" class="btn apply-btn" (click)="copyDdl(aiIdx)">
+                    {{ copiedDdl() ? '✓ DDL copiado' : '📋 Copiar CREATE INDEX' }}
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn btn-emerald apply-btn"
+                    [disabled]="store.applyingIndex()"
+                    (click)="applyAndMeasure(aiIdx)"
+                  >
+                    ⚡ Aplicar índice y medir ({{ aiIdx | indexSignature }})
+                  </button>
+                }
+              }
+              @if (ai.suggestedSql; as aiSql) {
+                <pre class="sql-preview mono">{{ aiSql }}</pre>
+                <button
+                  type="button"
+                  class="btn btn-primary apply-btn"
+                  [disabled]="store.analyzing()"
+                  (click)="store.applySuggestedSqlAndMeasure(aiSql)"
+                >
+                  ⚡ Probar SQL sugerido
+                </button>
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="wasm-note">
+          Estás en <strong>Demo Navegador (WASM)</strong>: acá ves el diagnóstico real del plan EXPLAIN sin IA generativa. Para usar <strong>Ollama IA local</strong> o conectar tu propia BD PostgreSQL, cambiá arriba a <strong>PostgreSQL Local</strong>.
+        </div>
+      }
+
+      @if (store.lastCreatedIndexName(); as createdName) {
+        <div class="revert-box">
+          <span class="mono">Creado: {{ createdName }}</span>
+          <button
+            type="button"
+            class="btn"
+            [disabled]="store.applyingIndex()"
+            (click)="store.revertLastIndex()"
+          >
+            ↩ Revertir índice
+          </button>
+        </div>
+      }
+
+      @if (store.currentExplain(); as exp) {
+        <div class="section">
+          <div class="section-title">Diagnóstico del Plan ({{ exp.diagnostics.length }})</div>
+          @if (exp.diagnostics.length === 0) {
+            <app-empty-state message="Sin cuellos de botella evidentes en este plan." />
+          } @else {
+            @for (f of exp.diagnostics; track f.ruleCode + f.title) {
+              <div class="finding-card" [class.high]="f.severity === 'HIGH'">
+                <div class="finding-head">
+                  <app-status-badge [label]="f.ruleCode" tone="info" />
+                  <app-status-badge
+                    [label]="f.severity"
+                    [tone]="f.severity === 'HIGH' ? 'danger' : f.severity === 'MEDIUM' ? 'warning' : 'neutral'"
+                  />
+                </div>
+                <div class="finding-title">{{ f.title }}</div>
+                <p class="finding-text">{{ f.evidence }}</p>
+                <p class="finding-action">{{ f.suggestedAction }}</p>
+
+                @if (f.suggestedIndex; as idxReq) {
+                  @if (store.isExternalDb()) {
+                    <pre class="sql-preview mono">{{ formatDdl(idxReq) }}</pre>
+                    <button type="button" class="btn apply-btn" (click)="copyDdl(idxReq)">
+                      {{ copiedDdl() ? '✓ DDL copiado' : '📋 Copiar CREATE INDEX' }}
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="btn btn-emerald apply-btn"
+                      [disabled]="store.applyingIndex()"
+                      (click)="applyAndMeasure(idxReq)"
+                    >
+                      ⚡ Aplicar índice y medir ({{ idxReq | indexSignature }})
+                    </button>
+                  }
+                }
+                @if (f.suggestedSql; as sqlRewrite) {
+                  <button
+                    type="button"
+                    class="btn btn-primary apply-btn"
+                    [disabled]="store.analyzing()"
+                    (click)="store.applySuggestedSqlAndMeasure(sqlRewrite)"
+                  >
+                    ⚡ Probar SQL SARGable
+                  </button>
+                }
+              </div>
+            }
+          }
+        </div>
+      }
+    </div>
+  </aside>
+}

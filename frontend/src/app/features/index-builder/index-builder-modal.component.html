@@ -1,0 +1,170 @@
+@if (store.indexBuilderOpen()) {
+  <div class="modal-backdrop" (click)="store.toggleIndexBuilder(false)">
+    <section
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Constructor manual de índices"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-head">
+        <div>
+          <h3>➕ Constructor Manual de Índices</h3>
+          <p class="subtitle">
+            Probá el orden del prefijo izquierdo, dirección DESC, INCLUDE o índices parciales vía SECURITY DEFINER.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="close-btn"
+          (click)="store.toggleIndexBuilder(false)"
+          aria-label="Cerrar constructor de índices"
+        >
+          ✕
+        </button>
+      </header>
+
+      <div class="modal-body">
+        <div class="section-box">
+          <label class="field">
+            <span>Tabla de ql_sandbox (Índice B-Tree)</span>
+            <select [value]="table()" (change)="onTableChange($event)" class="input-ctrl">
+              @for (tbl of tableOptions(); track tbl) {
+                <option [value]="tbl">ql_sandbox.{{ tbl }}</option>
+              }
+            </select>
+          </label>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">
+            1. Columnas clave en orden (máx. 4) — prefijo izquierdo primero
+          </div>
+
+          <div class="add-key-row">
+            <select
+              class="input-ctrl"
+              [value]="pendingColumnToAdd()"
+              (change)="onPendingColumnChange($event)"
+              aria-label="Columna a agregar"
+            >
+              @for (col of remainingKeyCandidates(); track col) {
+                <option [value]="col">{{ col }}</option>
+              }
+            </select>
+            <button
+              type="button"
+              class="btn"
+              [disabled]="keyColumns().length >= 4 || remainingKeyCandidates().length === 0"
+              (click)="addKeyColumn()"
+            >
+              + Agregar columna
+            </button>
+          </div>
+
+          <div class="keys-list">
+            @for (k of keyColumns(); track k.name; let i = $index) {
+              <div class="key-pill">
+                <span class="mono">{{ i + 1 }}. {{ k.name }}</span>
+                <div class="key-actions">
+                  <button
+                    type="button"
+                    class="mini-btn mono"
+                    (click)="toggleKeyDirection(i)"
+                    title="Alternar ASC / DESC"
+                  >
+                    {{ k.desc ? 'DESC' : 'ASC' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="mini-btn"
+                    [disabled]="i === 0"
+                    (click)="moveKeyColumn(i, -1)"
+                    title="Subir prioridad"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    class="mini-btn"
+                    [disabled]="i === keyColumns().length - 1"
+                    (click)="moveKeyColumn(i, 1)"
+                    title="Bajar prioridad"
+                  >
+                    ↓
+                  </button>
+                  <button
+                    type="button"
+                    class="mini-btn danger"
+                    (click)="removeKeyColumn(i)"
+                    title="Quitar columna"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">2. Columnas INCLUDE (opcional → Index Only Scan, máx. 6)</div>
+          <div class="chips-grid">
+            @for (col of includeCandidates(); track col) {
+              <button
+                type="button"
+                class="chip-toggle mono"
+                [class.selected]="includeColumns().includes(col)"
+                (click)="toggleIncludeColumn(col)"
+              >
+                {{ includeColumns().includes(col) ? '✓ ' : '+ ' }}{{ col }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">3. Índice Parcial WHERE (opcional → ej. status = 'PENDING')</div>
+          <div class="row-two">
+            <select
+              class="input-ctrl"
+              [value]="partialColumn()"
+              (change)="onPartialColumnChange($event)"
+              aria-label="Columna filtro parcial"
+            >
+              <option value="">-- Sin filtro parcial --</option>
+              @for (col of availableColumns(); track col) {
+                <option [value]="col">{{ col }}</option>
+              }
+            </select>
+            <input
+              type="text"
+              class="input-ctrl mono"
+              placeholder="Valor literal (ej: PENDING o VIP)"
+              [value]="partialValue()"
+              [disabled]="!partialColumn()"
+              (input)="onPartialValueInput($event)"
+            />
+          </div>
+        </div>
+
+        <div class="ddl-box">
+          <span class="ddl-label">Vista previa DDL (sandbox seguro idx_ql_exp_*)</span>
+          <pre class="ddl-code mono">{{ ddlPreview() }}</pre>
+        </div>
+      </div>
+
+      <footer class="modal-foot">
+        <button type="button" class="btn" (click)="store.toggleIndexBuilder(false)">Cancelar</button>
+        <button
+          type="button"
+          class="btn btn-emerald"
+          [disabled]="keyColumns().length === 0 || store.applyingIndex()"
+          (click)="submit()"
+        >
+          ⚡ Crear índice y medir
+        </button>
+      </footer>
+    </section>
+  </div>
+}

@@ -1,0 +1,221 @@
+<section class="editor-panel">
+  @if (store.isExternalDb()) {
+    <div class="free-banner external-ro">
+      <span class="ch-tag mono">🔌 SOLO LECTURA · {{ store.connectionStatus().database }}.{{ store.connectionStatus().schema }} ({{ store.connectionStatus().tableCount }} tablas)</span>
+      <span class="ch-desc">Escribí cualquier consulta <code>SELECT</code> o <code>WITH</code> sobre tus tablas reales y ejecutá para analizar el plan real.</span>
+    </div>
+  } @else if (store.isFreeSqlMode()) {
+    <div class="free-banner">
+      <span class="ch-tag mono">⚡ SQL LIBRE · {{ store.connectionStatus().schema }}</span>
+      <span class="ch-desc">Probá cualquier consulta nueva sobre las 5 tablas reales o creá índices B-Tree con <code>➕ Índice</code>.</span>
+    </div>
+  } @else if (store.selectedChallenge(); as ch) {
+    <div class="challenge-banner" [class.solved]="store.challengeCompleted()">
+      <div class="ch-head-row">
+        <span class="ch-tag mono">{{ ch.conceptTag }}</span>
+        <div class="ch-badges">
+          @if (store.challengeCompleted()) {
+            <app-status-badge label="✅ Reto superado" tone="success" />
+          }
+          <button
+            type="button"
+            class="mini-hint-btn"
+            (click)="store.toggleHint()"
+            [attr.aria-expanded]="store.hintVisible()"
+          >
+            {{ store.hintVisible() ? '🙈 Ocultar pista' : '💡 Ver pista' }}
+          </button>
+        </div>
+      </div>
+      <div class="ch-desc">{{ ch.description }}</div>
+      <div class="ch-goal"><strong>Meta:</strong> {{ ch.goal }}</div>
+      @if (store.hintVisible()) {
+        <div class="ch-hint"><strong>Pista:</strong> {{ ch.hint }}</div>
+      }
+    </div>
+  }
+
+  <app-panel-header title="Editor SQL">
+    <ng-container actions>
+      @if (!store.isExternalDb()) {
+        <button
+          type="button"
+          class="btn"
+          [disabled]="store.applyingIndex() || store.initializing()"
+          (click)="store.toggleIndexBuilder(true)"
+          matTooltip="Crear manualmente un índice experimental (B-Tree, orden ASC/DESC, INCLUDE, WHERE parcial)"
+        >
+          ➕ Índice
+        </button>
+      }
+      <button
+        type="button"
+        class="btn"
+        [class.btn-pinned]="store.baselineSummary() !== null"
+        [disabled]="!store.currentExplain() || store.analyzing()"
+        (click)="store.pinBaseline()"
+        matTooltip="Guarda las lecturas actuales como referencia 'Antes' para medir cuánto mejora tu cambio"
+      >
+        {{ store.baselineSummary() ? '📌 "Antes" guardado' : '📊 Guardar "Antes"' }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="store.analyzing() || store.initializing()"
+        (click)="store.runExplain()"
+        matTooltip="Ejecutar consulta + EXPLAIN (ANALYZE, BUFFERS) (Ctrl+Enter)"
+      >
+        @if (store.analyzing()) {
+          Ejecutando...
+        } @else {
+          ▶ Ejecutar
+        }
+      </button>
+    </ng-container>
+  </app-panel-header>
+
+  <div class="cm-wrapper">
+    <div #cmHost class="cm-host"></div>
+    @if (fallbackTextarea()) {
+      <textarea
+        class="fallback-sql mono"
+        [value]="store.sql()"
+        (input)="onFallbackInput($event)"
+        aria-label="SQL Editor"
+      ></textarea>
+    }
+  </div>
+
+  <div class="lower-tabs">
+    <div class="tab-header">
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="lowerTab() === 'results'"
+        (click)="lowerTab.set('results')"
+      >
+        Resultados
+        @if (store.currentExplain(); as exp) {
+          <span class="tab-count">{{ exp.grid.returnedRows }}</span>
+        }
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="lowerTab() === 'schema'"
+        (click)="lowerTab.set('schema')"
+      >
+        Esquema & Índices ({{ store.indexes().length }})
+      </button>
+      @if (store.lastRunStamp(); as stamp) {
+        <span class="run-stamp mono">{{ stamp }}</span>
+      }
+    </div>
+
+    <div class="tab-body">
+      @if (lowerTab() === 'results') {
+        @if (store.currentExplain(); as exp) {
+          <app-data-table
+            [columns]="exp.grid.columns"
+            [rows]="exp.grid.rows"
+            [truncated]="exp.grid.truncated"
+            emptyMessage="La consulta devolvió 0 filas."
+          />
+        } @else {
+          <app-empty-state message="Ejecutá una consulta para inspeccionar filas y plan EXPLAIN." />
+        }
+      } @else {
+        <div class="schema-scroll">
+          <div class="schema-subhead-row">
+            <div class="subhead">Índices en {{ store.connectionStatus().schema }}</div>
+            @if (store.isExternalDb()) {
+              <span class="ro-chip mono">🔒 Solo Lectura</span>
+            } @else {
+              <button
+                type="button"
+                class="mini-create-idx-btn"
+                [disabled]="store.applyingIndex()"
+                (click)="store.toggleIndexBuilder(true)"
+              >
+                ➕ Crear Índice
+              </button>
+            }
+          </div>
+          @if (store.maintenanceNotice(); as notice) {
+            <div class="cbo-notice mono">{{ notice }}</div>
+          }
+          @for (idx of store.indexes(); track idx.indexName) {
+            <div class="idx-row" [class.exp-idx]="idx.experimentIndex">
+              <div class="idx-meta">
+                <span class="mono idx-name">
+                  {{ idx.tableName }}.{{ idx.indexName }}
+                  @if (idx.sizeBytes) {
+                    <em class="size-tag">({{ formatBytes(idx.sizeBytes) }})</em>
+                  }
+                </span>
+                <span class="mono idx-def">{{ idx.indexDefinition }}</span>
+              </div>
+              <div class="idx-actions">
+                @if (!store.isExternalDb()) {
+                  <button
+                    type="button"
+                    class="mini-cbo-btn"
+                    [disabled]="store.applyingIndex()"
+                    (click)="store.maintainTable(idx.tableName, 'CLUSTER', idx.indexName)"
+                    title="CLUSTER físico (REORG): reordena el Heap según este B-Tree + ANALYZE"
+                  >
+                    🧲 CLUSTER
+                  </button>
+                }
+                @if (idx.experimentIndex && !store.isExternalDb()) {
+                  <button
+                    type="button"
+                    class="btn-drop"
+                    [disabled]="store.applyingIndex()"
+                    (click)="store.dropIndex(idx.indexName)"
+                    title="Eliminar índice experimental"
+                  >
+                    🗑 Drop
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          <div class="subhead" style="margin-top: 10px;">Tablas disponibles</div>
+          @for (tbl of store.schema(); track tbl.tableName) {
+            <div class="table-card">
+              <div class="table-head">
+                <strong class="mono">{{ store.connectionStatus().schema }}.{{ tbl.tableName }}</strong>
+                <div class="tbl-right">
+                  <span class="meta-chip mono">
+                    ~{{ tbl.estimatedRows }} filas · {{ tbl.heapPages }} págs
+                    @if (tbl.tableSizeBytes) {
+                      · {{ formatBytes(tbl.tableSizeBytes) }}
+                    }
+                  </span>
+                  @if (!store.isExternalDb()) {
+                    <button
+                      type="button"
+                      class="mini-cbo-btn"
+                      [disabled]="store.applyingIndex()"
+                      (click)="store.maintainTable(tbl.tableName, 'ANALYZE')"
+                      title="ANALYZE (RUNSTATS): actualiza estadísticas CBO de pg_stats"
+                    >
+                      📊 ANALYZE
+                    </button>
+                  }
+                </div>
+              </div>
+              <div class="cols-list mono">
+                @for (c of tbl.columns; track c.name) {
+                  <span class="col-chip">{{ c.name }} <em>{{ c.dataType }}</em></span>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>

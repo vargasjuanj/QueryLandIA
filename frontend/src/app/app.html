@@ -1,0 +1,42 @@
+<div class="ide-shell">
+  <app-top-bar />
+
+  @if (store.initializing() || store.analyzing() || store.applyingIndex() || store.connectingDb()) {
+    <mat-progress-bar class="top-progress" mode="indeterminate" aria-label="Procesando consulta en sandbox" />
+  }
+
+  @if (store.engineMode() === 'pglite') {
+    <div class="wasm-strip">
+      🌐 <strong>Demo Navegador:</strong> PostgreSQL real en WebAssembly (datos de ejemplo en RAM). Para usar
+      <strong>Ollama IA</strong> o conectarte a tu propia BD PostgreSQL, cambiá a <strong>PostgreSQL Local</strong>.
+    </div>
+  }
+
+  @if (store.errorBanner(); as err) {
+    <div class="error-strip" role="alert">
+      <span>⚠️ {{ err }}</span>
+      <button type="button" class="dismiss-btn" (click)="store.errorBanner.set(null)">✕</button>
+    </div>
+  }
+
+  @if (store.initializing()) {
+    <div class="boot-banner mono">
+      Inicializando sandbox PostgreSQL ({{
+        store.engineMode() === 'backend'
+          ? 'PostgreSQL Local'
+          : 'PostgreSQL embebido en navegador (WASM)'
+      }})...
+    </div>
+  }
+
+  <main class="workspace-grid">
+    <app-sql-editor class="pane-left" />
+    <app-explain-tree class="pane-center" />
+    <app-btree-visualizer class="pane-right" />
+    <app-ai-coach-drawer class="pane-drawer" />
+  </main>
+
+  <app-index-builder-modal />
+  <app-db2-guide-modal />
+  <app-connection-modal />
+</div>

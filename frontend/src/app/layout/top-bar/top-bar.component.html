@@ -1,0 +1,146 @@
+<header class="topbar">
+  <div class="brand">
+    <span class="logo-dot">QL</span>
+    <div class="brand-text">
+      <span class="brand-title">QueryLand<span class="brand-ai">.IA</span></span>
+      <span class="brand-sub">PostgreSQL EXPLAIN • B+Tree • IA Local</span>
+    </div>
+  </div>
+
+  <div class="challenges-bar">
+    <div class="work-tabs" role="group" aria-label="Modo de práctica">
+      <button
+        type="button"
+        class="work-tab-btn"
+        [class.active]="!store.isFreeSqlMode() && !store.isExternalDb()"
+        (click)="enterChallengesMode()"
+      >
+        🎯 Retos ({{ store.challenges().length }})
+      </button>
+      <button
+        type="button"
+        class="work-tab-btn"
+        [class.active]="store.isFreeSqlMode() && !store.isExternalDb()"
+        (click)="enterFreeSqlMode()"
+      >
+        ⚡ SQL Libre
+      </button>
+      @if (store.engineMode() === 'backend') {
+        <button
+          type="button"
+          class="work-tab-btn"
+          [class.active]="store.isExternalDb()"
+          [class.ext-live]="store.isExternalDb()"
+          (click)="store.toggleConnectionModal(true)"
+          matTooltip="Conectá a tu propia base PostgreSQL local o remota en modo Solo Lectura"
+        >
+          @if (store.isExternalDb()) {
+            🔌 {{ store.connectionStatus().database }}.{{ store.connectionStatus().schema }}
+          } @else {
+            🔌 Conectar PG
+          }
+        </button>
+      }
+    </div>
+
+    @if (!store.isFreeSqlMode() && !store.isExternalDb()) {
+      <select
+        id="challenge-select"
+        class="select-input"
+        [value]="store.selectedChallengeId()"
+        (change)="onChallengeChange($event)"
+        aria-label="Seleccionar reto"
+      >
+        @for (ch of store.challenges(); track ch.id) {
+          <option [value]="ch.id" [selected]="ch.id === store.selectedChallengeId()">{{ ch.title }}</option>
+        }
+      </select>
+    }
+
+    @if (!store.isExternalDb()) {
+      <button
+        type="button"
+        mat-stroked-button
+        class="btn"
+        [disabled]="store.applyingIndex() || store.initializing()"
+        (click)="store.resetSandbox()"
+        matTooltip="Eliminar todos los índices experimentales (idx_ql_exp_*)"
+      >
+        ↺ Reset
+      </button>
+    }
+
+    <button
+      type="button"
+      mat-stroked-button
+      class="btn"
+      (click)="store.toggleDb2Guide(true)"
+      matTooltip="Guía EXPLAIN, autonomía del CBO y equivalencias PostgreSQL ↔ DB2 ↔ SQL Server"
+    >
+      📖 Guía SQL
+    </button>
+  </div>
+
+  <div class="right-controls">
+    <div class="mode-switch" role="group" aria-label="Modo de motor">
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="store.engineMode() === 'pglite'"
+        (click)="store.switchEngineMode('pglite')"
+        matTooltip="PostgreSQL embebido en el navegador (WASM, sin Docker ni instalación)"
+      >
+        Demo Navegador
+      </button>
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="store.engineMode() === 'backend'"
+        (click)="store.switchEngineMode('backend')"
+        matTooltip="Conecta contra Spring Boot 4 + PostgreSQL 17 + Ollama local"
+      >
+        PostgreSQL Local
+      </button>
+    </div>
+
+    <div class="health-pills">
+      <app-status-badge
+        label="PG"
+        [dot]="true"
+        [tone]="store.health().postgresAvailable ? 'success' : 'danger'"
+      />
+      @if (store.engineMode() === 'backend') {
+        <app-status-badge
+          label="Ollama"
+          [dot]="true"
+          [tone]="store.health().ollamaAvailable ? 'success' : 'danger'"
+        />
+      }
+    </div>
+
+    <button
+      type="button"
+      mat-stroked-button
+      class="btn theme-btn"
+      (click)="store.toggleTheme()"
+      [matTooltip]="store.themeMode() === 'dark' ? 'Cambiar a tema claro Material 3' : 'Cambiar a tema oscuro Material 3'"
+      [attr.aria-label]="store.themeMode() === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+    >
+      {{ store.themeMode() === 'dark' ? '☀️' : '🌙' }}
+    </button>
+
+    <button
+      type="button"
+      mat-flat-button
+      class="btn btn-ai"
+      (click)="toggleAi()"
+      [attr.aria-expanded]="store.aiDrawerOpen()"
+      [matTooltip]="store.engineMode() === 'backend' ? 'Abrir diagnóstico del plan y asistente IA local (Ollama)' : 'Abrir diagnóstico automático del plan'"
+    >
+      <span>{{ store.engineMode() === 'backend' ? '✨ IA Coach' : '🔍 Diagnóstico' }}</span>
+      @if (store.diagnosticCount() > 0) {
+        <span class="ai-badge">{{ store.diagnosticCount() }}</span>
+      }
+    </button>
+  </div>
+</header>

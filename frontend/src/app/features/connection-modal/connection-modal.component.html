@@ -1,0 +1,129 @@
+@if (store.connectionModalOpen()) {
+  <div class="modal-backdrop" (click)="store.toggleConnectionModal(false)">
+    <section
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Conectar a PostgreSQL externo en modo Solo Lectura"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-head">
+        <div>
+          <h3>🔌 Conectar a PostgreSQL (Solo Lectura)</h3>
+          <p class="subtitle">
+            Analizá tus propias tablas locales o remotas con EXPLAIN real, B+Tree e IA Local.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="close-btn"
+          (click)="store.toggleConnectionModal(false)"
+          aria-label="Cerrar conexión"
+        >
+          ✕
+        </button>
+      </header>
+
+      <div class="modal-body">
+        <div class="ro-banner">
+          <strong>🔒 Protección Solo Lectura:</strong> las consultas corren con
+          <code>BEGIN READ ONLY</code> + timeout 5s + <code>ROLLBACK</code>. Nunca se crean índices ni se
+          modifican tus datos; las contraseñas viven solo en memoria.
+        </div>
+
+        <div class="row-two">
+          <label class="field">
+            <span>Host / IP</span>
+            <input
+              type="text"
+              class="input-ctrl mono"
+              placeholder="localhost o db.ejemplo.neon.tech"
+              [value]="host()"
+              (input)="host.set(strVal($event))"
+            />
+          </label>
+          <label class="field">
+            <span>Puerto</span>
+            <input
+              type="number"
+              class="input-ctrl mono"
+              [value]="port()"
+              (input)="onPortInput($event)"
+            />
+          </label>
+        </div>
+
+        <div class="row-two">
+          <label class="field">
+            <span>Base de datos</span>
+            <input
+              type="text"
+              class="input-ctrl mono"
+              placeholder="ej: mi_sistema_prod_ro"
+              [value]="database()"
+              (input)="database.set(strVal($event))"
+            />
+          </label>
+          <label class="field">
+            <span>Esquema</span>
+            <input
+              type="text"
+              class="input-ctrl mono"
+              placeholder="public"
+              [value]="schema()"
+              (input)="schema.set(strVal($event))"
+            />
+          </label>
+        </div>
+
+        <div class="row-two">
+          <label class="field">
+            <span>Usuario (recomendado rol solo lectura)</span>
+            <input
+              type="text"
+              class="input-ctrl mono"
+              [value]="username()"
+              (input)="username.set(strVal($event))"
+            />
+          </label>
+          <label class="field">
+            <span>Contraseña</span>
+            <input
+              type="password"
+              class="input-ctrl mono"
+              [value]="password()"
+              (input)="password.set(strVal($event))"
+            />
+          </label>
+        </div>
+
+        <label class="ssl-check">
+          <input type="checkbox" [checked]="ssl()" (change)="onSslChange($event)" />
+          <span>SSL requerido (BD remota en Neon / Supabase / RDS / Cloud)</span>
+        </label>
+      </div>
+
+      <footer class="modal-foot">
+        @if (store.isExternalDb()) {
+          <button
+            type="button"
+            class="btn"
+            [disabled]="store.connectingDb()"
+            (click)="store.disconnectExternalDb()"
+          >
+            ↩ Volver al Sandbox
+          </button>
+        }
+        <button type="button" class="btn" (click)="store.toggleConnectionModal(false)">Cancelar</button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="store.connectingDb() || !database().trim() || !username().trim()"
+          (click)="submit()"
+        >
+          {{ store.connectingDb() ? 'Conectando...' : '🔌 Conectar y cargar tablas' }}
+        </button>
+      </footer>
+    </section>
+  </div>
+}

@@ -1,0 +1,11 @@
+<div class="panel-header">
+  <div class="header-text">
+    <div class="panel-title">{{ title() }}</div>
+    @if (subtitle(); as sub) {
+      <div class="panel-subtitle">{{ sub }}</div>
+    }
+  </div>
+  <div class="header-actions">
+    <ng-content select="[actions]" />
+  </div>
+</div>

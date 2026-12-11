@@ -1,0 +1,165 @@
+<section class="explain-panel">
+  @if (store.comparison(); as cmp) {
+    <div
+      class="compare-banner"
+      [class.improved]="cmp.verdict === 'IMPROVED'"
+      [class.regression]="cmp.verdict === 'REGRESSION'"
+    >
+      <div class="cmp-left">
+        <app-status-badge
+          [label]="cmp.verdict"
+          [tone]="cmp.verdict === 'IMPROVED' ? 'success' : cmp.verdict === 'REGRESSION' ? 'danger' : 'neutral'"
+        />
+        <span class="transition mono">{{ cmp.operatorTransition }}</span>
+        <span>{{ cmp.explanation }}</span>
+      </div>
+      <div class="cmp-metrics">
+        <app-metric-chip
+          label="Bloques"
+          [value]="(cmp.sharedBlocksDelta > 0 ? '+' : '') + cmp.sharedBlocksDelta + ' (' + cmp.sharedBlocksReductionPct + '%)'"
+        />
+        <app-metric-chip
+          label="Tiempo"
+          [value]="(cmp.executionTimeDeltaMs > 0 ? '+' : '') + cmp.executionTimeDeltaMs + ' ms'"
+        />
+      </div>
+    </div>
+  }
+
+  <div class="explain-toolbar">
+    <div class="tabs">
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="viewTab() === 'plan'"
+        (click)="viewTab.set('plan')"
+      >
+        Árbol EXPLAIN
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="viewTab() === 'raw'"
+        (click)="viewTab.set('raw')"
+      >
+        JSON Raw
+      </button>
+    </div>
+
+    @if (store.currentExplain(); as exp) {
+      <div class="summary-strip">
+        <app-metric-chip label="Bloques" [value]="exp.summary.totalSharedBlocks" />
+        <app-metric-chip label="Exec (ms)" [value]="(exp.summary.executionTimeMs | number: '1.2-2') ?? '0'" />
+        <app-metric-chip label="Rows Removed" [value]="exp.summary.totalRowsRemovedByFilter" />
+        @if (store.baselineSummary(); as base) {
+          <button type="button" class="mini-btn" (click)="store.clearBaseline()" title="Limpiar comparación vs 'Antes'">
+            Comparando vs Antes ({{ base.totalSharedBlocks }} blks) ✕
+          </button>
+        }
+      </div>
+    }
+
+    <div class="metric-controls">
+      <select
+        class="metric-select"
+        [value]="store.metricMode()"
+        (change)="onMetricChange($event)"
+        aria-label="Métrica dominante del árbol"
+      >
+        <option value="blocks">Métrica: Bloques</option>
+        <option value="time">Métrica: Tiempo (ms)</option>
+        <option value="cost">Métrica: Costo</option>
+        <option value="rows">Métrica: Filas</option>
+      </select>
+      <button type="button" class="mini-btn" (click)="adjustZoom(-0.1)">-</button>
+      <span class="zoom-lbl mono">{{ zoom() * 100 | number: '1.0-0' }}%</span>
+      <button type="button" class="mini-btn" (click)="adjustZoom(0.1)">+</button>
+      <button type="button" class="mini-btn" (click)="zoom.set(1)">Ajustar</button>
+    </div>
+  </div>
+
+  @if (viewTab() === 'plan') {
+    <div class="canvas-viewport">
+      @if (store.currentExplain()) {
+        <div
+          class="tree-stage"
+          [style.width.px]="layout().width"
+          [style.height.px]="layout().height"
+          [style.transform]="'scale(' + zoom() + ')'"
+          [style.transform-origin]="'top left'"
+        >
+          <svg
+            class="edges-layer"
+            [attr.width]="layout().width"
+            [attr.height]="layout().height"
+            aria-hidden="true"
+          >
+            @for (edge of layout().edges; track edge.fromId + '-' + edge.toId) {
+              <path [attr.d]="edge.path" [attr.stroke-width]="edge.strokeWidth" class="plan-edge" />
+            }
+          </svg>
+
+          @for (item of layout().nodes; track item.node.id) {
+            <button
+              type="button"
+              class="plan-card"
+              [class.selected]="store.selectedNodeId() === item.node.id"
+              [class.bad]="item.node.nodeType === 'Seq Scan'"
+              [class.good]="item.node.nodeType === 'Index Only Scan' || item.node.nodeType === 'Index Scan'"
+              [style.left.px]="item.x"
+              [style.top.px]="item.y"
+              [style.width.px]="item.width"
+              [style.height.px]="item.height"
+              (click)="store.selectNode(item.node)"
+            >
+              <div class="card-top">
+                <span class="node-type">{{ item.node.nodeType }}</span>
+                <span class="node-metric mono">{{ formatMetric(item.node) }}</span>
+              </div>
+
+              <div class="node-target mono">
+                @if (item.node.relationName) {
+                  <span>on {{ item.node.relationName }}</span>
+                }
+                @if (item.node.indexName) {
+                  <span class="idx-pill">{{ item.node.indexName }}</span>
+                }
+              </div>
+
+              @if (item.node.indexCond) {
+                <div class="cond-line index-cond mono" [title]="item.node.indexCond">
+                  Index Cond: {{ item.node.indexCond }}
+                </div>
+              }
+              @if (item.node.filter) {
+                <div class="cond-line filter-cond mono" [title]="item.node.filter">
+                  Filter: {{ item.node.filter }}
+                </div>
+              }
+              @if (item.node.sortKey.length > 0) {
+                <div class="cond-line sort-cond mono">Sort Key: {{ item.node.sortKey.join(', ') }}</div>
+              }
+
+              <div class="card-footer">
+                <div class="badges">
+                  @for (b of item.node.badges.slice(0, 2); track b) {
+                    <app-status-badge [label]="b" [tone]="badgeTone(b)" />
+                  }
+                </div>
+                <span class="rows-chip mono">{{ item.node.actualRows }} filas</span>
+              </div>
+
+              <div class="io-bar-track">
+                <div class="io-bar-fill" [style.width.%]="ioRatioPct(item.node)"></div>
+              </div>
+            </button>
+          }
+        </div>
+      } @else {
+        <app-empty-state message="Cargando plan EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)..." />
+      }
+    </div>
+  } @else {
+    <pre class="raw-json mono">{{ store.currentExplain()?.rawPlanJson ?? '' }}</pre>
+  }
+</section>

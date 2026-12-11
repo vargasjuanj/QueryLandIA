@@ -1,0 +1,176 @@
+<section class="btree-panel">
+  <app-panel-header
+    title="B+Tree Inspector"
+    [subtitle]="headerSubtitle()"
+  />
+
+  <div class="btree-body">
+    @if (store.btree(); as bt) {
+      <div
+        class="status-card"
+        [class.active-ok]="isIndexActive(bt.accessMode)"
+        [class.bypassed]="!isIndexActive(bt.accessMode)"
+      >
+        <div class="status-top">
+          <div class="badge-group">
+            <app-status-badge
+              [label]="bt.accessMode"
+              [tone]="isIndexActive(bt.accessMode) ? 'success' : 'danger'"
+            />
+            <app-status-badge
+              [label]="isPhysicalPageInspect() ? '🔬 Páginas reales (pageinspect)' : '📊 Estimado (pg_stats)'"
+              [tone]="isPhysicalPageInspect() ? 'success' : 'info'"
+            />
+          </div>
+          <span class="mono tbl-name">
+            {{ bt.tableName }}
+            @if (bt.indexName) {
+              → {{ bt.indexName }}
+            }
+          </span>
+        </div>
+        <p class="reason">{{ bt.reason }}</p>
+        @if (bt.keyColumns.length > 0) {
+          <div class="cols-meta mono">
+            Keys: ({{ bt.keyColumns.join(', ') }})
+            @if (bt.includedColumns.length > 0) {
+              · INCLUDE ({{ bt.includedColumns.join(', ') }})
+            }
+            @if (bt.partialPredicate) {
+              · WHERE {{ bt.partialPredicate }}
+            }
+          </div>
+        }
+      </div>
+
+      <div class="chips">
+        <app-metric-chip
+          [label]="isPhysicalPageInspect() ? 'Altura real' : 'Altura ≈'"
+          [value]="bt.treeHeight"
+        />
+        @if (bt.totalIndexPages != null) {
+          <app-metric-chip label="Índice págs" [value]="bt.totalIndexPages" />
+        }
+        <app-metric-chip label="Heap págs" [value]="bt.heapPages" />
+        <app-metric-chip label="Filas ≈" [value]="bt.estimatedRows" />
+        <app-metric-chip label="Corr" [value]="bt.correlation" />
+        <app-metric-chip label="n_distinct" [value]="bt.nDistinct" />
+      </div>
+
+      <div class="svg-wrap">
+        <div class="flow-strip mono" [class.active-ok]="isIndexActive(bt.accessMode)" [class.bypassed]="!isIndexActive(bt.accessMode)">
+          {{ flowSummary() }}
+        </div>
+        <svg viewBox="0 0 660 270" class="btree-svg" role="img" aria-label="Diagrama B+Tree">
+          <defs>
+            <marker id="bt-arrow-hi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" class="bt-arrow-hi-path" />
+            </marker>
+            <marker id="bt-arrow-tid" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" class="bt-arrow-tid-path" />
+            </marker>
+          </defs>
+          @for (e of positionedEdges(); track e.id) {
+            <line
+              [attr.x1]="e.x1"
+              [attr.y1]="e.y1"
+              [attr.x2]="e.x2"
+              [attr.y2]="e.y2"
+              [class.hi]="e.highlighted"
+              [class.horiz]="e.horizontal"
+              [attr.marker-end]="e.highlighted ? 'url(#bt-arrow-hi)' : null"
+              class="bt-edge"
+            />
+          }
+
+          @for (box of positionedNodes(); track box.node.id) {
+            <g>
+              <title>{{ box.tooltip }}</title>
+              <rect
+                [attr.x]="box.x"
+                [attr.y]="box.y"
+                [attr.width]="box.w"
+                [attr.height]="box.h"
+                rx="6"
+                class="bt-node"
+                [class.lvl-root]="box.node.level === 0"
+                [class.lvl-branch]="box.node.level === 1"
+                [class.lvl-leaf]="box.node.level === 2"
+                [class.hi]="box.node.highlighted"
+                [class.bypass]="!isIndexActive(bt.accessMode)"
+              />
+              <text
+                [attr.x]="box.x + box.w / 2"
+                [attr.y]="box.y + 15"
+                text-anchor="middle"
+                class="bt-text mono"
+              >
+                {{ box.line1 }}
+              </text>
+              @if (box.line2) {
+                <text
+                  [attr.x]="box.x + box.w / 2"
+                  [attr.y]="box.y + 29"
+                  text-anchor="middle"
+                  class="bt-text-secondary mono"
+                >
+                  {{ box.line2 }}
+                </text>
+              }
+              @if (box.subLabel) {
+                <text
+                  [attr.x]="box.x + box.w / 2"
+                  [attr.y]="box.y + box.h - 7"
+                  text-anchor="middle"
+                  class="bt-sub"
+                >
+                  {{ box.subLabel }}
+                </text>
+              }
+            </g>
+          }
+
+          @if (tidConnector(); as tid) {
+            <line
+              [attr.x1]="tid.x"
+              [attr.y1]="tid.y1"
+              [attr.x2]="tid.x"
+              y2="218"
+              class="tid-edge"
+              marker-end="url(#bt-arrow-tid)"
+            />
+            <text [attr.x]="tid.x + 6" [attr.y]="(tid.y1 + 218) / 2 + 3" class="tid-label mono">TID</text>
+          }
+
+          <rect
+            x="160"
+            y="222"
+            width="340"
+            height="36"
+            rx="6"
+            class="heap-box"
+            [class.skipped]="bt.accessMode === 'INDEX_ONLY_SCAN'"
+            [class.seq]="!isIndexActive(bt.accessMode)"
+          />
+          <text x="330" y="244" text-anchor="middle" class="heap-text mono">
+            @if (bt.accessMode === 'INDEX_ONLY_SCAN') {
+              Heap Table: OMITIDO (Index Only Scan / All-Visible)
+            } @else if (!isIndexActive(bt.accessMode)) {
+              Heap Table ({{ bt.heapPages }} págs): LECTURA COMPLETA
+            } @else {
+              Heap Table ({{ bt.heapPages }} págs): Fetch puntual vía TID
+            }
+          </text>
+        </svg>
+      </div>
+
+      @if (bt.availableIndexes.length > 0) {
+        <div class="avail mono">
+          <strong>Índices en {{ bt.tableName }}:</strong> {{ bt.availableIndexes.join(', ') }}
+        </div>
+      }
+    } @else {
+      <app-empty-state message="Ejecutá un análisis para inspeccionar el B+Tree de la tabla." />
+    }
+  </div>
+</section>

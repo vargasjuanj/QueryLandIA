@@ -1,0 +1,15 @@
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+
+export type BadgeTone = 'success' | 'danger' | 'warning' | 'info' | 'neutral';
+
+@Component({
+  selector: 'app-status-badge',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './status-badge.component.html',
+  styleUrl: './status-badge.component.scss',
+})
+export class StatusBadgeComponent {
+  readonly label = input.required<string>();
+  readonly tone = input<BadgeTone>('neutral');
+  readonly dot = input<boolean>(false);
+}

@@ -1,0 +1,31 @@
+.grid-scroll {
+  overflow: auto;
+  height: 100%;
+}
+
+.data-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.data-grid th,
+.data-grid td {
+  text-align: left;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.data-grid th {
+  color: var(--accent-blue);
+  background: var(--bg-elevated);
+  position: sticky;
+  top: 0;
+}
+
+.trunc-note {
+  color: var(--text-secondary);
+  font-size: 11px;
+  padding: 6px 4px;
+}

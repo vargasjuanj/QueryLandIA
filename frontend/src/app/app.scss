@@ -1,0 +1,105 @@
+.ide-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg-canvas);
+}
+
+.top-progress {
+  height: 3px;
+  flex-shrink: 0;
+}
+
+.wasm-strip {
+  padding: 5px 14px;
+  background: var(--tint-primary-soft);
+  border-bottom: 1px solid var(--tint-primary-border);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  flex-shrink: 0;
+}
+
+.error-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 14px;
+  background: var(--tint-danger-soft);
+  border-bottom: 1px solid var(--accent-crimson);
+  color: var(--accent-crimson);
+  font-size: 12px;
+}
+
+.dismiss-btn {
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.boot-banner {
+  padding: 6px 14px;
+  background: var(--tint-primary-soft);
+  border-bottom: 1px solid var(--tint-primary-border);
+  color: var(--accent-blue);
+  font-size: 11.5px;
+}
+
+.workspace-grid {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pane-left {
+  display: block;
+  flex: 0 0 32%;
+  min-width: 285px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pane-center {
+  display: block;
+  flex: 1 1 39%;
+  min-width: 290px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pane-right {
+  display: block;
+  flex: 0 0 29%;
+  min-width: 255px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pane-drawer {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+@media (max-width: 960px) {
+  .ide-shell {
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+  }
+
+  .workspace-grid {
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .pane-left,
+  .pane-center,
+  .pane-right {
+    flex: none;
+    width: 100%;
+    min-height: 380px;
+  }
+}

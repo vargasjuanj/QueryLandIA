@@ -1,0 +1,152 @@
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: dark;
+  @include mat.theme((
+    color: (
+      primary: mat.$cyan-palette,
+      tertiary: mat.$orange-palette,
+      theme-type: color-scheme,
+    ),
+    typography: Roboto,
+    density: -2,
+  ));
+}
+
+html.light-theme {
+  color-scheme: light;
+}
+
+:root {
+  --bg-canvas: var(--mat-sys-surface);
+  --bg-panel: var(--mat-sys-surface-container);
+  --bg-elevated: var(--mat-sys-surface-container-high);
+  --bg-inset: var(--mat-sys-surface-container-lowest);
+  --border-subtle: var(--mat-sys-outline-variant);
+  --border-strong: var(--mat-sys-outline);
+  --text-primary: var(--mat-sys-on-surface);
+  --text-secondary: var(--mat-sys-on-surface-variant);
+  --text-muted: var(--mat-sys-outline);
+
+  --accent-blue: var(--mat-sys-primary);
+  --accent-emerald: light-dark(#1b7f46, #34d399);
+  --accent-crimson: var(--mat-sys-error);
+  --accent-amber: var(--mat-sys-tertiary);
+  --accent-violet: var(--mat-sys-secondary);
+
+  --tint-primary-soft: color-mix(in srgb, var(--mat-sys-primary) 13%, transparent);
+  --tint-primary-border: color-mix(in srgb, var(--mat-sys-primary) 40%, transparent);
+  --tint-emerald-soft: color-mix(in srgb, var(--accent-emerald) 14%, transparent);
+  --tint-emerald-border: color-mix(in srgb, var(--accent-emerald) 45%, transparent);
+  --tint-danger-soft: color-mix(in srgb, var(--accent-crimson) 14%, transparent);
+  --tint-danger-border: color-mix(in srgb, var(--accent-crimson) 45%, transparent);
+  --tint-amber-soft: color-mix(in srgb, var(--accent-amber) 14%, transparent);
+  --tint-amber-border: color-mix(in srgb, var(--accent-amber) 45%, transparent);
+
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: Roboto, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+  white-space: nowrap;
+}
+
+.btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--mat-sys-on-surface) 8%, var(--bg-elevated));
+  border-color: var(--border-strong);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--mat-sys-primary);
+  border-color: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  background: var(--mat-sys-primary);
+}
+
+.btn-emerald {
+  background: var(--accent-emerald);
+  border-color: var(--accent-emerald);
+  color: #062815;
+  font-weight: 600;
+}
+
+.btn-emerald:hover:not(:disabled) {
+  filter: brightness(1.08);
+  background: var(--accent-emerald);
+}
+
+.btn-ai {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--mat-sys-primary) 24%, var(--bg-elevated)),
+    color-mix(in srgb, var(--mat-sys-tertiary) 22%, var(--bg-elevated))
+  );
+  border-color: var(--tint-primary-border);
+  color: var(--text-primary);
+}
+
+.btn-ai:hover:not(:disabled) {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--mat-sys-primary) 34%, var(--bg-elevated)),
+    color-mix(in srgb, var(--mat-sys-tertiary) 32%, var(--bg-elevated))
+  );
+}
