@@ -1,59 +1,66 @@
 # QueryLand.IA
 
-Laboratorio interactivo para aprender a analizar y optimizar consultas PostgreSQL. Incluye una demo que se ejecuta en el navegador y, opcionalmente, un backend local con PostgreSQL y Ollama.
+Laboratorio visual para entender y optimizar consultas PostgreSQL. Analiza planes `EXPLAIN`, explora índices B-tree y compara consultas antes y después. En el modo conectado incluye un asistente de tuning con IA local mediante Ollama.
 
-![Demo en el navegador](docs/screenshots/04-demo-navegador-wasm.png)
+![Asistente de tuning con Ollama](docs/screenshots/02-ia-coach-ollama-real.png)
 
-## Demo web
+## Dos modos principales
 
-El modo navegador usa PGlite, una versión de PostgreSQL que corre en WebAssembly. No necesita instalar ni conectar un servidor. Incluye 10 retos guiados y un editor para probar consultas SQL.
+### 1. Demo en el navegador
 
-GitHub Pages publica **solo el frontend**; no ejecuta el backend Java, PostgreSQL ni Ollama.
+La demo usa PGlite, PostgreSQL compilado a WebAssembly. No requiere backend ni base de datos instalada; incluye 10 retos guiados y un editor SQL. Este modo no incluye el asistente generativo de Ollama.
 
-### Publicar en GitHub Pages
+![Demo PostgreSQL en el navegador](docs/screenshots/04-demo-navegador-wasm.png)
 
-El workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) compila y publica el frontend al hacer cambios en `frontend/` o en el propio workflow. También se puede iniciar manualmente desde **Actions → Deploy Frontend WASM Demo to GitHub Pages → Run workflow**.
+### 2. Laboratorio conectado con IA
 
-Para habilitarlo:
+El frontend se conecta al backend Java/Spring Boot y PostgreSQL. El asistente local con Ollama analiza los planes de ejecución y ofrece recomendaciones de optimización. También se puede conectar a una base PostgreSQL externa en modo de solo lectura.
 
-1. En **Settings → Pages**, selecciona **GitHub Actions** como fuente.
-2. Espera a que termine el workflow de Pages.
-3. La demo estará en `https://vargasjuanj.github.io/QueryLandIA/`.
+## Iniciar el laboratorio conectado
 
-Con GitHub Free, el repositorio debe ser público para usar Pages. Hacer público el repositorio también hace visible **todo el código fuente**, no solo el frontend.
+Requiere Java 21, Node.js 24, Docker y Ollama.
 
-### Ejecutar la demo localmente
+1. Inicia PostgreSQL:
 
-Requiere Node.js 24 o compatible con la versión indicada en el workflow:
+   ```bash
+   docker compose up -d postgres
+   ```
 
-```bash
-cd frontend
-npm ci
-npm start
-```
+2. Descarga y ejecuta el modelo local en una terminal:
 
-Abre `http://localhost:4200`.
+   ```bash
+   ollama pull qwen2.5-coder:3b
+   ollama serve
+   ```
 
-## Funciones
+3. Inicia el backend en otra terminal:
 
-- Explorar planes `EXPLAIN` y retos de optimización SQL.
-- Inspeccionar índices B-tree y comparar resultados antes y después.
-- Usar el editor SQL en el navegador o conectar el frontend a un backend local.
-- Probar, de forma opcional, un asistente local con Ollama.
+   ```bash
+   cd backend
+   ./mvnw -pl apps/monolith-local spring-boot:run
+   ```
 
-## Backend local opcional
+4. Inicia el frontend en otra terminal:
 
-El backend permite usar PostgreSQL local, el asistente Ollama y la simulación de microservicios. Para instrucciones completas, consulta [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) y [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md).
+   ```bash
+   cd frontend
+   npm ci
+   npm start
+   ```
 
-Inicio rápido de PostgreSQL y el backend monolítico:
+Abre `http://localhost:4200`. Para más detalles sobre PostgreSQL externo y el perfil opcional de microservicios, consulta la documentación técnica.
 
-```bash
-docker compose up -d postgres
-cd backend
-./mvnw -pl apps/monolith-local spring-boot:run
-```
+## Publicar la demo en GitHub Pages
 
-En otra terminal, inicia el frontend con los comandos anteriores. Para Ollama y la simulación de microservicios, revisa la configuración de Docker Compose y la documentación técnica.
+Pages publica **solo el modo de navegador**; no ejecuta el backend Java, PostgreSQL ni Ollama. El workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) compila y publica el frontend al cambiar `frontend/` o el workflow, y también se puede iniciar manualmente desde **Actions → Deploy Frontend WASM Demo to GitHub Pages → Run workflow**.
+
+Para habilitarlo, selecciona **GitHub Actions** en **Settings → Pages**. Con GitHub Free, el repositorio debe ser público. Hacer público el repositorio expone todo el código fuente, no solo el frontend.
+
+Cuando termine el workflow, la demo estará en `https://vargasjuanj.github.io/QueryLandIA/`.
+
+## Cloud-Sim opcional
+
+El perfil avanzado de Docker Compose permite explorar la arquitectura de microservicios con Nginx, un emulador de AWS y Jaeger. Consulta [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) para conocer los componentes y cómo ejecutarlos.
 
 ## Verificación
 
@@ -65,7 +72,7 @@ En Linux o CI:
 
 En Windows PowerShell, usa `.\scripts\verify.ps1`.
 
-## Más documentación
+## Documentación
 
 - [Arquitectura](docs/ARCHITECTURE.md)
 - [Requisitos](docs/REQUIREMENTS.md)
