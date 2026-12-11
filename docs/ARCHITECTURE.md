@@ -1,10 +1,10 @@
 # Arquitectura Técnica — QueryLandIA
 
-## 1. Visión de Alto Nivel: 3 Modos, $0.00 Garantizado
+## 1. Visión de alto nivel: tres modos de ejecución
 
-1. **Modo 1 — Demo Pública Web (`Cloudflare Pages + PGlite WASM`):** Angular 21 corriendo PostgreSQL real en WebAssembly dentro del navegador del visitante (`$0.00`, 0 cold start, 0 riesgo de DoS en BD compartida).
+1. **Modo 1 — Demo Pública Web (`GitHub Pages + PGlite WASM`):** Angular 21 corre PostgreSQL en WebAssembly dentro del navegador, sin un servidor de base de datos compartido.
 2. **Modo 2 — App Local Privada (`monolith-local` + Postgres 17 + Ollama):** 1 sola JVM liviana empaquetando `query-analyzer` + `ai-coach` con comunicación *in-process*.
-3. **Modo 3 — Showcase Microservicios + AWS Emulator (`cloud-sim`):** 2 servicios independientes (`query-analyzer-service` Fast Path 20–300ms + `ai-coach-service` Slow Path 5–60s) con Resilience4j Circuit Breaker, **AWS Emulator oficial** (`github.com/aws/aws-emulator`, puerto `9297`, SQS vía AWS SDK v2) y OpenTelemetry/Jaeger.
+3. **Modo 3 — Showcase Microservicios + AWS Emulator (`cloud-sim`):** 2 servicios independientes (`query-analyzer-service` Fast Path + `ai-coach-service` Slow Path) con Resilience4j Circuit Breaker, **AWS Emulator oficial** (puerto `9297`, SQS vía AWS SDK v2) y Jaeger con receptor OTLP habilitado. Los microservicios aún no configuran exportación de trazas a Jaeger.
 
 ## 2. Arquitectura Frontend Angular 21 (`core / shared / features / layout`)
 - **`core/`:** modelos de contratos HTTP/engine (`models/`), puertos y adaptadores (`BackendHttpEngine` vs. `PGliteBrowserEngine` modularizado en `pglite/`), y estado reactivo 100% Signals (`WorkspaceStore`).
