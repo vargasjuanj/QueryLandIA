@@ -1,0 +1,97 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: querylandia-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-querylandia}
+      POSTGRES_USER: ${POSTGRES_SUPERUSER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERPASS:-postgres_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - querylandia_pg_data:/var/lib/postgresql/data
+      - ./docker/init-roles.sql:/docker-entrypoint-initdb.d/01-init-roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_SUPERUSER:-postgres} -d ${POSTGRES_DB:-querylandia}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  ai-coach-service:
+    profiles: ["cloud-sim"]
+    build:
+      context: .
+      dockerfile: backend/apps/ai-coach-service/Dockerfile
+    container_name: querylandia-ai-coach-service
+    environment:
+      SERVER_PORT: 8082
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5-coder:3b}
+      OLLAMA_TIMEOUT_SECONDS: ${OLLAMA_TIMEOUT_SECONDS:-90}
+    ports:
+      - "8082:8082"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  query-analyzer-service:
+    profiles: ["cloud-sim"]
+    build:
+      context: .
+      dockerfile: backend/apps/query-analyzer-service/Dockerfile
+    container_name: querylandia-analyzer-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ai-coach-service:
+        condition: service_started
+      aws-emulator:
+        condition: service_started
+    environment:
+      SERVER_PORT: 8081
+      PG_HOST: postgres
+      PG_PORT: 5432
+      PG_DB: ${POSTGRES_DB:-querylandia}
+      AI_COACH_URL: http://ai-coach-service:8082
+      AI_COACH_TIMEOUT_SECONDS: ${AI_COACH_TIMEOUT_SECONDS:-95}
+      QUERYLANDIA_AWS_SQS_ENABLED: ${QUERYLANDIA_AWS_SQS_ENABLED:-true}
+      QUERYLANDIA_AWS_SQS_INSECURE_TLS: ${QUERYLANDIA_AWS_SQS_INSECURE_TLS:-true}
+      AWS_ENDPOINT_URL: https://aws-emulator:9297
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      QUERYLANDIA_SQS_QUEUE_NAME: ${QUERYLANDIA_SQS_QUEUE_NAME:-querylandia-analysis-events}
+    ports:
+      - "8081:8081"
+
+  api-gateway:
+    profiles: ["cloud-sim"]
+    image: nginx:1.27-alpine
+    container_name: querylandia-api-gateway
+    depends_on:
+      - query-analyzer-service
+      - ai-coach-service
+    ports:
+      - "8080:80"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/nginx.conf:ro
+
+  aws-emulator:
+    profiles: ["cloud-sim"]
+    build:
+      context: .
+      dockerfile: docker/aws-emulator.Dockerfile
+    container_name: querylandia-aws-emulator
+    ports:
+      - "127.0.0.1:9297:9297"
+    command: ["-b", "0.0.0.0", "-p", "9297", "-a", "off", "-t", "off"]
+
+  jaeger:
+    profiles: ["cloud-sim"]
+    image: jaegertracing/all-in-one:latest
+    container_name: querylandia-jaeger
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"
+      - "4318:4318"
+
+volumes:
+  querylandia_pg_data:

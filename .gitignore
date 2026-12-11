@@ -1,0 +1,23 @@
+# Compiled / build outputs
+target/
+backend/**/target/
+frontend/dist/
+frontend/.angular/
+frontend/node_modules/
+frontend/coverage/
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Env & local state
+.env
+*.local
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+evals/results/
