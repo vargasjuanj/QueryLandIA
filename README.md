@@ -6,9 +6,17 @@ Consulta la [guía paso a paso de instalación, uso y despliegue](docs/GUIA_DEPL
 
 ## Recorridos visuales
 
+### Recorrido principal: de la consulta lenta al índice optimizado
+
 ![Tutorial conectado: del plan lento al índice optimizado](docs/demos/querylandia-demo.gif)
 
-[Ver el recorrido enfocado en el árbol EXPLAIN y el B+Tree físico](docs/demos/querylandia-btree.gif) · [captura del plan optimizado](docs/screenshots/06-explain-tree-optimized.png)
+### Árbol EXPLAIN y B+Tree físico
+
+![Recorrido animado del árbol EXPLAIN y el inspector B+Tree](docs/demos/querylandia-btree.gif)
+
+![Captura enfocada que resalta el nodo del plan EXPLAIN y la estructura física B+Tree](docs/screenshots/07-explain-tree-btree-highlighted.png)
+
+[Ver captura completa de la consulta optimizada](docs/screenshots/06-explain-tree-optimized.png).
 
 ![Asistente de tuning con Ollama](docs/screenshots/02-ia-coach-ollama-real.png)
 
