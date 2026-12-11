@@ -2,6 +2,8 @@
 
 Laboratorio visual para entender y optimizar consultas PostgreSQL. Analiza planes `EXPLAIN`, explora índices B-tree y compara consultas antes y después. En el modo conectado incluye un asistente de tuning con IA local mediante Ollama.
 
+Consulta la [guía paso a paso de instalación, uso y despliegue](docs/GUIA_DEPLOY_Y_USO.md).
+
 ![Asistente de tuning con Ollama](docs/screenshots/02-ia-coach-ollama-real.png)
 
 ## Dos modos principales
@@ -74,6 +76,7 @@ En Windows PowerShell, usa `.\scripts\verify.ps1`.
 
 ## Documentación
 
+- [Guía de instalación y despliegue](docs/GUIA_DEPLOY_Y_USO.md)
 - [Arquitectura](docs/ARCHITECTURE.md)
 - [Requisitos](docs/REQUIREMENTS.md)
 - [Decisiones de arquitectura](docs/adr/)
