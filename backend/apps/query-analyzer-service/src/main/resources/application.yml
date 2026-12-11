@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: query-analyzer-service
+
+server:
+  port: ${SERVER_PORT:8081}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+querylandia:
+  flyway:
+    enabled: ${QUERYLANDIA_FLYWAY_ENABLED:true}
+  postgres:
+    enabled: ${QUERYLANDIA_POSTGRES_ENABLED:true}
+    host: ${PG_HOST:localhost}
+    port: ${PG_PORT:5432}
+    database: ${PG_DB:querylandia}
+    owner-user: ${PG_OWNER_USER:querylandia_owner}
+    owner-password: ${PG_OWNER_PASSWORD:ql_owner_dev}
+    ro-user: ${PG_RO_USER:querylandia_ro}
+    ro-password: ${PG_RO_PASSWORD:ql_ro_dev}
+    sandbox-user: ${PG_SANDBOX_USER:querylandia_sandbox}
+    sandbox-password: ${PG_SANDBOX_PASSWORD:ql_sandbox_dev}
+  ai-service:
+    base-url: ${AI_COACH_URL:http://localhost:8082}
+    timeout-seconds: ${AI_COACH_TIMEOUT_SECONDS:95}
+  aws:
+    sqs:
+      enabled: ${QUERYLANDIA_AWS_SQS_ENABLED:false}
+      endpoint: ${AWS_ENDPOINT_URL:https://localhost:9297}
+      insecure-tls: ${QUERYLANDIA_AWS_SQS_INSECURE_TLS:false}
+      region: ${AWS_REGION:us-east-1}
+      queue-name: ${QUERYLANDIA_SQS_QUEUE_NAME:querylandia-analysis-events}
