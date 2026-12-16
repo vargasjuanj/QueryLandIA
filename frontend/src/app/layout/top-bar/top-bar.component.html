@@ -95,7 +95,7 @@
         class="mode-btn"
         [class.active]="store.engineMode() === 'backend'"
         (click)="store.switchEngineMode('backend')"
-        matTooltip="Conecta contra Spring Boot 4 + PostgreSQL 17 + Ollama local"
+        matTooltip="Conecta contra Spring Boot 4 + PostgreSQL 17 + proveedor IA configurado"
       >
         PostgreSQL Local
       </button>
@@ -109,9 +109,10 @@
       />
       @if (store.engineMode() === 'backend') {
         <app-status-badge
-          label="Ollama"
+          label="IA"
           [dot]="true"
           [tone]="store.health().ollamaAvailable ? 'success' : 'danger'"
+          [matTooltip]="'Proveedor IA configurado: ' + store.health().ollamaModel"
         />
       }
     </div>

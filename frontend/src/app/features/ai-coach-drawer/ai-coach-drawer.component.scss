@@ -265,6 +265,13 @@
   filter: brightness(1.08);
 }
 
+.ai-fab.diag-fab {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+}
+
 .fab-badge {
   min-width: 20px;
   height: 20px;

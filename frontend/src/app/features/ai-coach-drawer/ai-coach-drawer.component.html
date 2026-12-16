@@ -12,7 +12,7 @@
     <div class="drawer-body">
       @if (store.engineMode() === 'backend') {
         <div class="section">
-          <div class="section-title">Asistente IA Local (Ollama · {{ store.health().ollamaModel }})</div>
+          <div class="section-title">Asistente IA ({{ store.health().ollamaModel }})</div>
 
           <div class="starter-chips">
             @for (q of starterQuestions; track q) {
@@ -50,7 +50,7 @@
             <div class="ai-loading-card" role="status" aria-live="polite">
               <mat-progress-bar mode="indeterminate" />
               <p class="ai-loading-title">
-                Consultando a Ollama Local ({{ store.health().ollamaModel }})…
+                Consultando al modelo IA ({{ store.health().ollamaModel }})…
               </p>
               <p class="ai-loading-sub">
                 En hardware local puede demorar ~15–35 s. Podés seguir leyendo el árbol o el diagnóstico de abajo.
@@ -62,7 +62,7 @@
             <div class="ai-card">
               <div class="ai-meta mono">
                 <app-status-badge
-                  [label]="ai.degradedMode ? 'Modo sin IA (' + ai.model + ')' : 'Ollama Local (' + ai.model + ')'"
+                  [label]="ai.degradedMode ? 'Modo sin IA (' + ai.model + ')' : 'IA Coach (' + ai.model + ')'"
                   [tone]="ai.degradedMode ? 'warning' : 'success'"
                 />
                 @if (ai.citedRules.length > 0) {
@@ -112,7 +112,7 @@
         </div>
       } @else {
         <div class="wasm-note">
-          Estás en <strong>Demo Navegador (WASM)</strong>: acá ves el diagnóstico real del plan EXPLAIN sin IA generativa. Para usar <strong>Ollama IA local</strong> o conectar tu propia BD PostgreSQL, cambiá arriba a <strong>PostgreSQL Local</strong>.
+          Estás en <strong>Demo Navegador (WASM)</strong>: acá ves el diagnóstico real del plan EXPLAIN sin IA generativa. Para usar <strong>IA Coach</strong> (proveedor configurable, por defecto local) o conectar tu propia BD PostgreSQL, cambiá arriba a <strong>PostgreSQL Local</strong>.
         </div>
       }
 
@@ -184,20 +184,42 @@
     </div>
   </aside>
 } @else {
-  <button
-    type="button"
-    class="ai-fab"
-    (click)="store.toggleAiDrawer(true)"
-    [attr.aria-label]="store.engineMode() === 'backend' ? 'Abrir IA Coach' : 'Abrir Diagnóstico del Plan'"
-    [matTooltip]="store.engineMode() === 'backend' ? 'IA Coach (Ollama) y diagnóstico del plan' : 'Diagnóstico automático del plan'"
-    matTooltipPosition="left"
-  >
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M12 2L14.2 8.8L21 11L14.2 13.2L12 20L9.8 13.2L3 11L9.8 8.8L12 2ZM19 16L20 18.5L22.5 19.5L20 20.5L19 23L18 20.5L15.5 19.5L18 18.5L19 16Z" />
-    </svg>
-    <span class="fab-label">{{ store.engineMode() === 'backend' ? 'IA Coach' : 'Diagnóstico' }}</span>
-    @if (store.diagnosticCount() > 0) {
-      <span class="fab-badge">{{ store.diagnosticCount() }}</span>
-    }
-  </button>
+  @if (store.engineMode() === 'backend') {
+    <button
+      type="button"
+      class="ai-fab"
+      data-icon="ai-sparkle"
+      (click)="store.toggleAiDrawer(true)"
+      aria-label="Abrir IA Coach"
+      matTooltip="IA Coach y diagnóstico del plan"
+      matTooltipPosition="left"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2L14.2 8.8L21 11L14.2 13.2L12 20L9.8 13.2L3 11L9.8 8.8L12 2ZM19 16L20 18.5L22.5 19.5L20 20.5L19 23L18 20.5L15.5 19.5L18 18.5L19 16Z" />
+      </svg>
+      <span class="fab-label">IA Coach</span>
+      @if (store.diagnosticCount() > 0) {
+        <span class="fab-badge">{{ store.diagnosticCount() }}</span>
+      }
+    </button>
+  } @else {
+    <button
+      type="button"
+      class="ai-fab diag-fab"
+      data-icon="diagnostic"
+      (click)="store.toggleAiDrawer(true)"
+      aria-label="Abrir Diagnóstico del Plan"
+      matTooltip="Diagnóstico automático del plan EXPLAIN (sin IA)"
+      matTooltipPosition="left"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <span class="fab-label">Diagnóstico</span>
+      @if (store.diagnosticCount() > 0) {
+        <span class="fab-badge">{{ store.diagnosticCount() }}</span>
+      }
+    </button>
+  }
 }

@@ -147,6 +147,8 @@ describe('App Dark-IDE Shell', () => {
     expect(el.textContent).toContain('Seq Scan');
     expect(el.textContent).toContain('INDEX_BYPASSED');
     expect(el.textContent).toContain('Diagnóstico');
+    expect(el.querySelector('[data-icon="diagnostic"]')).not.toBeNull();
+    expect(el.querySelector('[data-icon="ai-sparkle"]')).toBeNull();
     expect(el.textContent).toContain('Guía SQL');
     expect(el.textContent).toContain('Ver pista');
     expect(el.textContent).not.toContain('Reto superado');

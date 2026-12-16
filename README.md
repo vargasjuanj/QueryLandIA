@@ -4,6 +4,12 @@ Laboratorio visual para entender y optimizar consultas PostgreSQL. Analiza plane
 
 **[▶ Probar demo en vivo en el navegador (GitHub Pages · WebAssembly)](https://vargasjuanj.github.io/QueryLandIA/)** · [Guía paso a paso de instalación, uso y despliegue](docs/GUIA_DEPLOY_Y_USO.md)
 
+## Arquitectura e Ingeniería
+
+- **Arquitectura Hexagonal (Ports & Adapters):** núcleo de dominio Java 21 puro aislado de Spring, JDBC y Jackson, validado automáticamente en cada compilación con **ArchUnit** (`HexagonalArchitectureTest`). Todos los proveedores externos viven detrás de interfaces explícitas: podés **cambiar de proveedor de IA** detrás de `LlmClientPort` (hoy implementado con Ollama local privado, intercambiable por otro proveedor sin tocar dominio/aplicación) o **intercambiar motores y runtimes SQL** detrás de `DatabaseExplainPort` y `QueryEnginePort` (`PostgreSQL 17` vs `PGlite WebAssembly`).
+- **Harness Engineering + SDD / ODD:** reglas vivas del proyecto en [`docs/constitution.md`](docs/constitution.md), instrucciones operativas en [`AGENTS.md`](AGENTS.md), skills/comandos en `.agents/`, especificaciones y verificaciones archivadas en [`sdd/archive/`](sdd/archive/) y gates automáticos (`verify.ps1` / `verify.sh`, Spotless, JUnit + Testcontainers, Vitest).
+- **Seguridad y SQL real:** 3 roles PostgreSQL de mínimos privilegios (`owner`, `ro`, `sandbox` vía `SECURITY DEFINER`), validación AST (`JSqlParser`) y conector externo (local o remoto con SSL) en transacciones `BEGIN READ ONLY` + `ROLLBACK`.
+
 ## Recorridos visuales
 
 ### Recorrido conectado: de la consulta lenta al índice optimizado (PostgreSQL 17 + IA Ollama + B+Tree)
@@ -94,6 +100,9 @@ En Windows PowerShell, usa `.\scripts\verify.ps1`.
 
 ## Documentación
 
+- [Constitución del proyecto (Harness)](docs/constitution.md)
+- [Guía operativa de agentes (AGENTS.md)](AGENTS.md)
+- [Especificaciones SDD archivadas](sdd/archive/)
 - [Guía de instalación y despliegue](docs/GUIA_DEPLOY_Y_USO.md)
 - [Arquitectura](docs/ARCHITECTURE.md)
 - [Requisitos](docs/REQUIREMENTS.md)
