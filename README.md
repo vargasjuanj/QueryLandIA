@@ -2,13 +2,17 @@
 
 Laboratorio visual para entender y optimizar consultas PostgreSQL. Analiza planes `EXPLAIN`, explora índices B-tree y compara consultas antes y después. En el modo conectado incluye un asistente de tuning con IA local mediante Ollama.
 
-Consulta la [guía paso a paso de instalación, uso y despliegue](docs/GUIA_DEPLOY_Y_USO.md).
+**[▶ Probar demo en vivo en el navegador (GitHub Pages · WebAssembly)](https://vargasjuanj.github.io/QueryLandIA/)** · [Guía paso a paso de instalación, uso y despliegue](docs/GUIA_DEPLOY_Y_USO.md)
 
 ## Recorridos visuales
 
-### Recorrido principal: de la consulta lenta al índice optimizado
+### Recorrido conectado: de la consulta lenta al índice optimizado (PostgreSQL 17 + IA Ollama + B+Tree)
 
 ![Tutorial conectado: del plan lento al índice optimizado](docs/demos/querylandia-demo.gif)
+
+### Dos modos reales: Demo WebAssembly ($0) y Conexión Externa Solo Lectura
+
+![Dos modos reales: Demo navegador PGlite y PostgreSQL externo solo lectura](docs/demos/querylandia-modos-wasm-externa.gif)
 
 ### Árbol EXPLAIN y B+Tree físico
 
