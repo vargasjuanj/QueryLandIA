@@ -10,7 +10,7 @@ Laboratorio visual para entender y optimizar consultas PostgreSQL. Analiza plane
 
 ![Tutorial conectado: del plan lento al índice optimizado](docs/demos/querylandia-demo.gif)
 
-### Dos modos reales: Demo WebAssembly ($0) y Conexión Externa Solo Lectura
+### Dos modos reales: Demo WebAssembly en navegador y Conexión Externa Solo Lectura
 
 ![Dos modos reales: Demo navegador PGlite y PostgreSQL externo solo lectura](docs/demos/querylandia-modos-wasm-externa.gif)
 
