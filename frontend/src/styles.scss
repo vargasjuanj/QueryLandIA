@@ -4,8 +4,8 @@ html {
   color-scheme: dark;
   @include mat.theme((
     color: (
-      primary: mat.$cyan-palette,
-      tertiary: mat.$orange-palette,
+      primary: mat.$azure-palette,
+      tertiary: mat.$blue-palette,
       theme-type: color-scheme,
     ),
     typography: Roboto,
@@ -29,7 +29,7 @@ html.light-theme {
   --text-muted: var(--mat-sys-outline);
 
   --accent-blue: var(--mat-sys-primary);
-  --accent-emerald: light-dark(#1b7f46, #34d399);
+  --accent-emerald: light-dark(#2e7d32, #66bb6a);
   --accent-crimson: var(--mat-sys-error);
   --accent-amber: var(--mat-sys-tertiary);
   --accent-violet: var(--mat-sys-secondary);
@@ -89,7 +89,7 @@ html, body {
   align-items: center;
   gap: 6px;
   padding: 5px 11px;
-  border-radius: 8px;
+  border-radius: 6px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-elevated);
   color: var(--text-primary);
@@ -124,7 +124,7 @@ html, body {
 .btn-emerald {
   background: var(--accent-emerald);
   border-color: var(--accent-emerald);
-  color: #062815;
+  color: light-dark(#ffffff, #0a200d);
   font-weight: 600;
 }
 
@@ -134,19 +134,11 @@ html, body {
 }
 
 .btn-ai {
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--mat-sys-primary) 24%, var(--bg-elevated)),
-    color-mix(in srgb, var(--mat-sys-tertiary) 22%, var(--bg-elevated))
-  );
+  background: var(--mat-sys-secondary-container);
   border-color: var(--tint-primary-border);
-  color: var(--text-primary);
+  color: var(--mat-sys-on-secondary-container);
 }
 
 .btn-ai:hover:not(:disabled) {
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--mat-sys-primary) 34%, var(--bg-elevated)),
-    color-mix(in srgb, var(--mat-sys-tertiary) 32%, var(--bg-elevated))
-  );
+  background: color-mix(in srgb, var(--mat-sys-primary) 16%, var(--mat-sys-secondary-container));
 }

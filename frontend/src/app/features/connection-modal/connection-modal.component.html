@@ -9,7 +9,7 @@
     >
       <header class="modal-head">
         <div>
-          <h3>🔌 Conectar a PostgreSQL (Solo Lectura)</h3>
+          <h3>Conectar a PostgreSQL (Solo Lectura)</h3>
           <p class="subtitle">
             Analizá tus propias tablas locales o remotas con EXPLAIN real, B+Tree e IA Local.
           </p>
@@ -26,7 +26,7 @@
 
       <div class="modal-body">
         <div class="ro-banner">
-          <strong>🔒 Protección Solo Lectura:</strong> las consultas corren con
+          <strong>Protección Solo Lectura:</strong> las consultas corren con
           <code>BEGIN READ ONLY</code> + timeout 5s + <code>ROLLBACK</code>. Nunca se crean índices ni se
           modifican tus datos; las contraseñas viven solo en memoria.
         </div>
@@ -121,7 +121,7 @@
           [disabled]="store.connectingDb() || !database().trim() || !username().trim()"
           (click)="submit()"
         >
-          {{ store.connectingDb() ? 'Conectando...' : '🔌 Conectar y cargar tablas' }}
+          {{ store.connectingDb() ? 'Conectando...' : 'Conectar y cargar tablas' }}
         </button>
       </footer>
     </section>

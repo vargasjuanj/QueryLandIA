@@ -2,7 +2,6 @@
   <aside class="coach-drawer" aria-label="Asistente de diagnóstico y tuning">
     <div class="drawer-header">
       <div class="title-wrap">
-        <span class="sparkle">{{ store.engineMode() === 'backend' ? '✨' : '🔍' }}</span>
         <strong>{{ store.engineMode() === 'backend' ? 'QueryLand.IA Coach' : 'Diagnóstico del Plan' }}</strong>
       </div>
       <button type="button" class="close-btn" (click)="store.toggleAiDrawer(false)" aria-label="Cerrar panel">
@@ -71,20 +70,20 @@
                 }
               </div>
 
-              <h4>🔍 Qué está pasando</h4>
+              <h4>Qué está pasando</h4>
               <p>{{ ai.diagnosis }}</p>
 
-              <h4>💡 Por qué pasó</h4>
+              <h4>Por qué pasó</h4>
               <p>{{ ai.whyItHappened }}</p>
 
-              <h4>🛠️ Qué te conviene hacer</h4>
+              <h4>Qué te conviene hacer</h4>
               <p>{{ ai.recommendation }}</p>
 
               @if (ai.suggestedIndex; as aiIdx) {
                 @if (store.isExternalDb()) {
                   <pre class="sql-preview mono">{{ formatDdl(aiIdx) }}</pre>
                   <button type="button" class="btn apply-btn" (click)="copyDdl(aiIdx)">
-                    {{ copiedDdl() ? '✓ DDL copiado' : '📋 Copiar CREATE INDEX' }}
+                    {{ copiedDdl() ? '✓ DDL copiado' : 'Copiar CREATE INDEX' }}
                   </button>
                 } @else {
                   <button
@@ -93,7 +92,7 @@
                     [disabled]="store.applyingIndex()"
                     (click)="applyAndMeasure(aiIdx)"
                   >
-                    ⚡ Aplicar índice y medir ({{ aiIdx | indexSignature }})
+                    Aplicar índice y medir ({{ aiIdx | indexSignature }})
                   </button>
                 }
               }
@@ -105,7 +104,7 @@
                   [disabled]="store.analyzing()"
                   (click)="store.applySuggestedSqlAndMeasure(aiSql)"
                 >
-                  ⚡ Probar SQL sugerido
+                  Probar SQL sugerido
                 </button>
               }
             </div>
@@ -154,7 +153,7 @@
                   @if (store.isExternalDb()) {
                     <pre class="sql-preview mono">{{ formatDdl(idxReq) }}</pre>
                     <button type="button" class="btn apply-btn" (click)="copyDdl(idxReq)">
-                      {{ copiedDdl() ? '✓ DDL copiado' : '📋 Copiar CREATE INDEX' }}
+                      {{ copiedDdl() ? '✓ DDL copiado' : 'Copiar CREATE INDEX' }}
                     </button>
                   } @else {
                     <button
@@ -163,7 +162,7 @@
                       [disabled]="store.applyingIndex()"
                       (click)="applyAndMeasure(idxReq)"
                     >
-                      ⚡ Aplicar índice y medir ({{ idxReq | indexSignature }})
+                      Aplicar índice y medir ({{ idxReq | indexSignature }})
                     </button>
                   }
                 }
@@ -174,7 +173,7 @@
                     [disabled]="store.analyzing()"
                     (click)="store.applySuggestedSqlAndMeasure(sqlRewrite)"
                   >
-                    ⚡ Probar SQL SARGable
+                    Probar consulta optimizada
                   </button>
                 }
               </div>
@@ -184,4 +183,21 @@
       }
     </div>
   </aside>
+} @else {
+  <button
+    type="button"
+    class="ai-fab"
+    (click)="store.toggleAiDrawer(true)"
+    [attr.aria-label]="store.engineMode() === 'backend' ? 'Abrir IA Coach' : 'Abrir Diagnóstico del Plan'"
+    [matTooltip]="store.engineMode() === 'backend' ? 'IA Coach (Ollama) y diagnóstico del plan' : 'Diagnóstico automático del plan'"
+    matTooltipPosition="left"
+  >
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2L14.2 8.8L21 11L14.2 13.2L12 20L9.8 13.2L3 11L9.8 8.8L12 2ZM19 16L20 18.5L22.5 19.5L20 20.5L19 23L18 20.5L15.5 19.5L18 18.5L19 16Z" />
+    </svg>
+    <span class="fab-label">{{ store.engineMode() === 'backend' ? 'IA Coach' : 'Diagnóstico' }}</span>
+    @if (store.diagnosticCount() > 0) {
+      <span class="fab-badge">{{ store.diagnosticCount() }}</span>
+    }
+  </button>
 }

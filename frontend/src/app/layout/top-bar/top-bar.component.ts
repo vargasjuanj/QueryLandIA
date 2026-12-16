@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { FREE_SQL_MODE_ID, WorkspaceStore } from '../../core/state/workspace.store';
 import { StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge.component';
 
 @Component({
   selector: 'app-top-bar',
-  imports: [StatusBadgeComponent, MatButtonModule, MatTooltipModule],
+  imports: [StatusBadgeComponent, MatTooltipModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './top-bar.component.html',
   styleUrl: './top-bar.component.scss',
@@ -34,9 +33,5 @@ export class TopBarComponent {
   onChallengeChange(event: Event): void {
     const id = (event.target as HTMLSelectElement).value;
     void this.store.selectChallenge(id);
-  }
-
-  toggleAi(): void {
-    this.store.toggleAiDrawer();
   }
 }

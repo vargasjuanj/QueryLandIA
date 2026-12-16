@@ -58,7 +58,7 @@ export class Db2GuideModalComponent {
       tuningNote: 'Limita el inicio y fin del rango en hojas B-Tree (O(log N) + rango acotado).',
     },
     {
-      concept: 'Filtro residual tardío (Trampa)',
+      concept: 'Filtro extra fila por fila (Trampa)',
       postgres: 'Filter (Rows Removed)',
       db2: 'SARG Predicate (¡Ojo el nombre!)',
       sqlServer: 'Predicate (Residual)',
@@ -97,7 +97,7 @@ export class Db2GuideModalComponent {
       rule: 'PG-R04 · Covering',
       challengeId: 'challenge-3',
       title: 'Covering Index (INCLUDE -> Index Only Scan)',
-      summary: 'Evitá FETCH / Key Lookup al Heap agregando columnas proyectadas en INCLUDE.',
+      summary: 'Evitá FETCH / Key Lookup a la tabla (Heap) agregando las columnas del SELECT en INCLUDE.',
     },
     {
       rule: 'PG-R02 · Parcial',

@@ -25,8 +25,8 @@ public final class ChallengeCatalog {
                     "challenge-2",
                     "2. Prefijo izquierdo y orden de columnas",
                     "Leftmost Prefix & Sort Elimination",
-                    "El índice existente (region, customer_id) es subóptimo sin filtrar region. Además ORDER BY obliga a ordenar.",
-                    "Reducí las lecturas de I/O a ≤ 15 bloques y eliminá el filtro residual diseñando un índice B-Tree adecuado.",
+                    "El índice existente (region, customer_id) no se aprovecha bien si no filtrás por region. Además ORDER BY obliga a ordenar.",
+                    "Reducí las lecturas de I/O a ≤ 15 bloques y eliminá el filtro extra que descarta filas después del índice diseñando un índice B-Tree adecuado.",
                     "Usá igualdad primero y rango/orden después: creá un índice compuesto en orders sobre (customer_id, created_at DESC).",
                     15,
                     """
@@ -41,7 +41,7 @@ public final class ChallengeCatalog {
                     "3. Covering Index y adiós al Heap",
                     "INCLUDE -> Index Only Scan",
                     "Un índice tradicional sobre (customer_id) igualmente salta al Heap para leer status y total_amount.",
-                    "Lográ un Index Only Scan real leyendo ≤ 10 bloques totales sin saltar al Heap por columnas proyectadas.",
+                    "Lográ un Index Only Scan real leyendo ≤ 10 bloques totales sin saltar a la tabla (Heap) para buscar las columnas del SELECT.",
                     "Creá un Covering Index en orders sobre (customer_id) con INCLUDE (status, total_amount).",
                     10,
                     """

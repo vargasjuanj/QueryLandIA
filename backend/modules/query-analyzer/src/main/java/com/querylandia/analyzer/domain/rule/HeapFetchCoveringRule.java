@@ -42,7 +42,7 @@ public class HeapFetchCoveringRule implements DiagnosticRuleStrategy {
                                     + " bloques accediendo al Heap para proyectar columnas extra ("
                                     + String.join(", ", extraCols)
                                     + ").",
-                            "Las columnas proyectadas fuera de la clave obligan a PostgreSQL a ir de las hojas del índice al Heap por cada fila.",
+                            "Las columnas del SELECT que no están en la clave obligan a PostgreSQL a ir de las hojas del índice a la tabla (Heap) por cada fila.",
                             "Evaluar un índice cubriente con INCLUDE (" + String.join(", ", extraCols)
                                     + ") para habilitar Index Only Scan.",
                             new CreateIndexRequest(
@@ -58,7 +58,7 @@ public class HeapFetchCoveringRule implements DiagnosticRuleStrategy {
                                     + node.totalBlocks()
                                     + " bloques para recuperar columnas fuera del índice.",
                             "Cuando el índice no incluye las columnas del SELECT, el motor debe visitar el Heap por cada fila.",
-                            "Si repetís esta consulta, evaluá un índice con INCLUDE (...) para cubrir las columnas proyectadas.",
+                            "Si repetís esta consulta, evaluá un índice con INCLUDE (...) para cubrir las columnas que pide el SELECT.",
                             null,
                             null));
                 }

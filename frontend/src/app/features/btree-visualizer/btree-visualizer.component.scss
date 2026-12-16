@@ -164,7 +164,7 @@
 
 .bt-node.lvl-leaf {
   fill: light-dark(#edf8f1, #13251d);
-  stroke: light-dark(#1b7f46, #34d399);
+  stroke: var(--accent-emerald);
   stroke-width: 1.6;
 }
 
@@ -172,7 +172,6 @@
   fill: color-mix(in srgb, var(--accent-emerald) 24%, var(--bg-panel));
   stroke: var(--accent-emerald);
   stroke-width: 2.4;
-  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent-emerald) 45%, transparent));
 }
 
 .bt-node.bypass {

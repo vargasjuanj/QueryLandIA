@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { CreateIndexRequest } from '../../core/models/querylandia.models';
 import { WorkspaceStore } from '../../core/state/workspace.store';
 import { IndexSignaturePipe } from '../../shared/pipes/index-signature.pipe';
@@ -9,7 +10,7 @@ import { StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge.
 
 @Component({
   selector: 'app-ai-coach-drawer',
-  imports: [StatusBadgeComponent, EmptyStateComponent, IndexSignaturePipe, MatButtonModule, MatProgressBarModule],
+  imports: [StatusBadgeComponent, EmptyStateComponent, IndexSignaturePipe, MatButtonModule, MatProgressBarModule, MatTooltipModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ai-coach-drawer.component.html',
   styleUrl: './ai-coach-drawer.component.scss',

@@ -21,8 +21,8 @@ WHERE EXTRACT(YEAR FROM created_at) = 2025
     title: '2. Prefijo izquierdo y orden de columnas',
     conceptTag: 'Leftmost Prefix & Sort Elimination',
     description:
-      'El índice existente (region, customer_id) es subóptimo sin filtrar region. Además ORDER BY obliga a ordenar.',
-    goal: 'Reducí las lecturas de I/O a ≤ 15 bloques y eliminá el filtro residual diseñando un índice B-Tree adecuado.',
+      'El índice existente (region, customer_id) no se aprovecha bien si no filtrás por region. Además ORDER BY obliga a ordenar.',
+    goal: 'Reducí las lecturas de I/O a ≤ 15 bloques y eliminá el filtro extra que descarta filas después del índice diseñando un índice B-Tree adecuado.',
     hint: 'Usá igualdad primero y rango/orden después: creá un índice compuesto en orders sobre (customer_id, created_at DESC).',
     targetMaxBlocks: 15,
     initialSql: `SELECT id, status, created_at, total_amount
@@ -38,7 +38,7 @@ ORDER BY created_at DESC;`,
     conceptTag: 'INCLUDE -> Index Only Scan',
     description:
       'Un índice tradicional sobre (customer_id) igualmente salta al Heap para leer status y total_amount.',
-    goal: 'Lográ un Index Only Scan real leyendo ≤ 10 bloques totales sin saltar al Heap por columnas proyectadas.',
+    goal: 'Lográ un Index Only Scan real leyendo ≤ 10 bloques totales sin saltar a la tabla (Heap) para buscar las columnas del SELECT.',
     hint: 'Creá un Covering Index en orders sobre (customer_id) con INCLUDE (status, total_amount).',
     targetMaxBlocks: 10,
     initialSql: `SELECT customer_id, status, total_amount

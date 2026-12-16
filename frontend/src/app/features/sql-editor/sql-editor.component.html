@@ -1,13 +1,13 @@
 <section class="editor-panel">
   @if (store.isExternalDb()) {
     <div class="free-banner external-ro">
-      <span class="ch-tag mono">🔌 SOLO LECTURA · {{ store.connectionStatus().database }}.{{ store.connectionStatus().schema }} ({{ store.connectionStatus().tableCount }} tablas)</span>
+      <span class="ch-tag mono">SOLO LECTURA · {{ store.connectionStatus().database }}.{{ store.connectionStatus().schema }} ({{ store.connectionStatus().tableCount }} tablas)</span>
       <span class="ch-desc">Escribí cualquier consulta <code>SELECT</code> o <code>WITH</code> sobre tus tablas reales y ejecutá para analizar el plan real.</span>
     </div>
   } @else if (store.isFreeSqlMode()) {
     <div class="free-banner">
-      <span class="ch-tag mono">⚡ SQL LIBRE · {{ store.connectionStatus().schema }}</span>
-      <span class="ch-desc">Probá cualquier consulta nueva sobre las 5 tablas reales o creá índices B-Tree con <code>➕ Índice</code>.</span>
+      <span class="ch-tag mono">SQL LIBRE · {{ store.connectionStatus().schema }}</span>
+      <span class="ch-desc">Probá cualquier consulta nueva sobre las 5 tablas reales o creá índices B-Tree con <code>+ Índice</code>.</span>
     </div>
   } @else if (store.selectedChallenge(); as ch) {
     <div class="challenge-banner" [class.solved]="store.challengeCompleted()">
@@ -15,7 +15,7 @@
         <span class="ch-tag mono">{{ ch.conceptTag }}</span>
         <div class="ch-badges">
           @if (store.challengeCompleted()) {
-            <app-status-badge label="✅ Reto superado" tone="success" />
+            <app-status-badge label="Reto superado" tone="success" />
           }
           <button
             type="button"
@@ -23,7 +23,7 @@
             (click)="store.toggleHint()"
             [attr.aria-expanded]="store.hintVisible()"
           >
-            {{ store.hintVisible() ? '🙈 Ocultar pista' : '💡 Ver pista' }}
+            {{ store.hintVisible() ? 'Ocultar pista' : 'Ver pista' }}
           </button>
         </div>
       </div>
@@ -45,7 +45,7 @@
           (click)="store.toggleIndexBuilder(true)"
           matTooltip="Crear manualmente un índice experimental (B-Tree, orden ASC/DESC, INCLUDE, WHERE parcial)"
         >
-          ➕ Índice
+          + Índice
         </button>
       }
       <button
@@ -56,7 +56,7 @@
         (click)="store.pinBaseline()"
         matTooltip="Guarda las lecturas actuales como referencia 'Antes' para medir cuánto mejora tu cambio"
       >
-        {{ store.baselineSummary() ? '📌 "Antes" guardado' : '📊 Guardar "Antes"' }}
+        {{ store.baselineSummary() ? '"Antes" guardado' : 'Guardar "Antes"' }}
       </button>
       <button
         type="button"
@@ -129,7 +129,7 @@
           <div class="schema-subhead-row">
             <div class="subhead">Índices en {{ store.connectionStatus().schema }}</div>
             @if (store.isExternalDb()) {
-              <span class="ro-chip mono">🔒 Solo Lectura</span>
+              <span class="ro-chip mono">Solo Lectura</span>
             } @else {
               <button
                 type="button"
@@ -137,7 +137,7 @@
                 [disabled]="store.applyingIndex()"
                 (click)="store.toggleIndexBuilder(true)"
               >
-                ➕ Crear Índice
+                + Crear Índice
               </button>
             }
           </div>
@@ -164,7 +164,7 @@
                     (click)="store.maintainTable(idx.tableName, 'CLUSTER', idx.indexName)"
                     title="CLUSTER físico (REORG): reordena el Heap según este B-Tree + ANALYZE"
                   >
-                    🧲 CLUSTER
+                    CLUSTER
                   </button>
                 }
                 @if (idx.experimentIndex && !store.isExternalDb()) {
@@ -175,7 +175,7 @@
                     (click)="store.dropIndex(idx.indexName)"
                     title="Eliminar índice experimental"
                   >
-                    🗑 Drop
+                    Drop
                   </button>
                 }
               </div>
@@ -202,7 +202,7 @@
                       (click)="store.maintainTable(tbl.tableName, 'ANALYZE')"
                       title="ANALYZE (RUNSTATS): actualiza estadísticas CBO de pg_stats"
                     >
-                      📊 ANALYZE
+                      ANALYZE
                     </button>
                   }
                 </div>

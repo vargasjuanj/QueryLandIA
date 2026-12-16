@@ -183,7 +183,7 @@ export function evaluateDiagnostics(
           title: `${node.nodeType} en '${node.relationName}' salta al Heap (candidato a Index Only Scan)`,
           evidence: `Consumió ${node.sharedHitBlocks + node.sharedReadBlocks} bloques accediendo al Heap para proyectar ${includes.join(', ')}.`,
           explanation:
-            'Las columnas proyectadas fuera de la clave obligan a PostgreSQL a ir de las hojas al Heap por cada fila.',
+            'Las columnas que pide el SELECT fuera de la clave obligan a PostgreSQL a ir de las hojas a la tabla (Heap) por cada fila.',
           suggestedAction: `Evaluar un Covering Index con INCLUDE (${includes.join(', ')}) para lograr Index Only Scan.`,
           suggestedIndex: {
             table: node.relationName,
@@ -202,8 +202,8 @@ export function evaluateDiagnostics(
           title: `${node.nodeType} en '${node.relationName}' salta al Heap`,
           evidence: `Leyó ${node.sharedHitBlocks + node.sharedReadBlocks} bloques para recuperar columnas fuera del índice.`,
           explanation:
-            'Cuando el índice no incluye las columnas proyectadas en SELECT, el motor debe visitar el Heap por cada fila.',
-          suggestedAction: 'Si la consulta es frecuente, evaluá agregar INCLUDE (...) con las columnas proyectadas.',
+            'Cuando el índice no incluye las columnas del SELECT, el motor debe visitar la tabla (Heap) por cada fila.',
+          suggestedAction: 'Si la consulta es frecuente, evaluá agregar INCLUDE (...) con las columnas del SELECT.',
           suggestedIndex: null,
           suggestedSql: null,
         });

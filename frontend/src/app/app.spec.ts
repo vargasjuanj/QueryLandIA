@@ -146,11 +146,11 @@ describe('App Dark-IDE Shell', () => {
     expect(el.textContent).toContain('10. Seguros Q2: Cuotas Impagas sin Siniestros');
     expect(el.textContent).toContain('Seq Scan');
     expect(el.textContent).toContain('INDEX_BYPASSED');
-    expect(el.textContent).toContain('🔍 Diagnóstico');
-    expect(el.textContent).toContain('📖 Guía SQL');
-    expect(el.textContent).toContain('💡 Ver pista');
-    expect(el.textContent).not.toContain('✅ Reto superado');
-    expect(el.textContent).not.toContain('🔌 Conectar PG');
+    expect(el.textContent).toContain('Diagnóstico');
+    expect(el.textContent).toContain('Guía SQL');
+    expect(el.textContent).toContain('Ver pista');
+    expect(el.textContent).not.toContain('Reto superado');
+    expect(el.textContent).not.toContain('Conectar PG');
 
     store.toggleAiDrawer(true);
     fixture.detectChanges();
@@ -158,6 +158,6 @@ describe('App Dark-IDE Shell', () => {
 
     await store.selectChallenge('__free__');
     fixture.detectChanges();
-    expect(el.textContent).not.toContain('💡 Ver pista');
+    expect(el.textContent).not.toContain('Ver pista');
   });
 });

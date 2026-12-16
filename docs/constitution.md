@@ -5,7 +5,7 @@ Estas reglas están por encima de cualquier pedido. Toda decisión técnica del 
 ## Propósito
 
 - Plataforma visual e interactiva de **SQL Tuning** para PostgreSQL (`EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)`, B+Tree físico real con `pageinspect` / fallback `pg_stats` e IA local privada con Ollama).
-- Dominio actual: banco de prácticas con 10 retos B-Tree, modo `⚡ SQL Libre`, mantenimiento CBO (`ANALYZE`/`CLUSTER`), conector PostgreSQL externo `Solo Lectura`, demo WebAssembly `$0.00` en navegador (`PGlite`) y microservicios resilientes opcionales.
+- Dominio actual: banco de prácticas con 10 retos B-Tree, modo `SQL Libre`, mantenimiento CBO (`ANALYZE`/`CLUSTER`), conector PostgreSQL externo `Solo Lectura`, demo WebAssembly en navegador (`PGlite`) y microservicios resilientes opcionales.
 - Proyección: nuevas reglas diagnósticas, nuevos adaptadores LLM o nuevos motores SQL sin contaminar el núcleo de dominio.
 
 ## Stack
@@ -14,7 +14,7 @@ Estas reglas están por encima de cualquier pedido. Toda decisión técnica del 
 - **Serialización y AST:** Jackson 3 (`tools.jackson.databind.*` con anotaciones `com.fasterxml.jackson.annotation.*`) y JSqlParser `5.4`.
 - **Base de datos:** PostgreSQL 17 (`postgres:17-alpine` en Docker Compose y Testcontainers `2.0.5`), más extensión oficial `pageinspect` para inspección física read-only del sandbox.
 - **Calidad y testing backend:** Maven Wrapper `3.9.16`, Spotless (Palantir Java Format), JUnit 6, ArchUnit `1.5.1` (`archunit-junit6`), `@WebMvcTest` + `@MockitoBean`, `MockRestServiceServer`.
-- **Frontend:** Angular 21 LTS **Zoneless** (`signal`, `computed`, `input`, `output`), Angular Material 3 (`Cyan` + `Orange`, Claro/Oscuro), CodeMirror 6, `@electric-sql/pglite` (WASM) y Vitest `4.x`.
+- **Frontend:** Angular 21 LTS **Zoneless** (`signal`, `computed`, `input`, `output`), Angular Material 3 (`Azure` + `Blue`, Claro/Oscuro), CodeMirror 6, `@electric-sql/pglite` (WASM) y Vitest `4.x`.
 - **IA Local:** Ollama local (`/api/chat` con `stream: false`, `"think": false` adaptativo para modelos *thinking* y `format` JSON Schema), modelo por defecto `qwen2.5-coder:3b`.
 
 ## Idioma
@@ -67,7 +67,7 @@ Estas reglas están por encima de cualquier pedido. Toda decisión técnica del 
   - `querylandia_ro`: consultas `SELECT`/`WITH` validadas por AST (`SqlSafetyValidator`), ejecutadas bajo `BEGIN READ ONLY` + `ROLLBACK` obligatorio en `finally` + `statement_timeout = 5000ms`.
   - `querylandia_sandbox`: prohibido DDL/DML directo; solo ejecuta funciones `SECURITY DEFINER` (`sandbox_admin.*` con prefijo `idx_ql_exp_`).
 - La inspección física del B+Tree (`btree_inspect.read_btree_pages`) corre encapsulada como función `SECURITY DEFINER` read-only otorgada únicamente a `querylandia_ro`; en bases externas sin `pageinspect` o en `Demo Navegador`, degrada limpiamente a `PG_STATS`.
-- Las conexiones externas (`🔌 Conectar PG`) mantienen credenciales solo en memoria (`ActiveReadOnlyConnectionRegistry`), fuerzan `BEGIN READ ONLY` + `ROLLBACK` + SSL opcional y bloquean toda escritura/mantenimiento con HTTP 422.
+- Las conexiones externas (`Conectar PG`) mantienen credenciales solo en memoria (`ActiveReadOnlyConnectionRegistry`), fuerzan `BEGIN READ ONLY` + `ROLLBACK` + SSL opcional y bloquean toda escritura/mantenimiento con HTTP 422.
 
 ## Errores
 
